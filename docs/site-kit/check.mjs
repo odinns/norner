@@ -39,9 +39,10 @@ const run = async () => {
   assert(html.includes('href="#uses"') && html.includes('id="uses"'), 'Navigation anchor for uses exists.');
   assert(html.includes('href="#audience"') && html.includes('id="audience"'), 'Navigation anchor for audience exists.');
   assert(html.includes('href="#layers"') && html.includes('id="layers"'), 'Navigation anchor for layers exists.');
-  assert(html.includes('href="#muninn"') && html.includes('id="muninn"'), 'Navigation anchor for Muninn exists.');
-  assert(html.includes('href="#huginn"') && html.includes('id="huginn"'), 'Navigation anchor for Huginn exists.');
-  assert(html.includes('href="#mimir"') && html.includes('id="mimir"'), 'Navigation anchor for Mimir exists.');
+  assert(html.includes('<a class="nav-link" href="#muninn">Skills</a>'), 'Navigation has one Skills link to Muninn.');
+  assert(!html.includes('<a class="nav-link" href="#huginn">Huginn</a>'), 'Huginn is not a separate nav item.');
+  assert(!html.includes('<a class="nav-link" href="#mimir">Mimir</a>'), 'Mimir is not a separate nav item.');
+  assert(html.includes('id="muninn"') && html.includes('id="huginn"') && html.includes('id="mimir"'), 'Skill sections still exist.');
   assert(html.includes('href="#pipeline"') && html.includes('id="pipeline"'), 'Navigation anchor for pipeline exists.');
   assert(html.includes('href="#evidence"') && html.includes('id="evidence"'), 'Navigation anchor for evidence exists.');
   assert(html.includes('href="#proof"') && html.includes('id="proof"'), 'Navigation anchor for proof exists.');
