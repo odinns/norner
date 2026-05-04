@@ -16,9 +16,11 @@
   },
   "nav": [
     { "label": "Sources", "href": "#sources" },
+    { "label": "Uses", "href": "#uses" },
     { "label": "Layers", "href": "#layers" },
     { "label": "Pipeline", "href": "#pipeline" },
     { "label": "Evidence", "href": "#evidence" },
+    { "label": "Proof", "href": "#proof" },
     { "label": "Boundaries", "href": "#boundaries" },
     { "label": "Name", "href": "#why-nornir" }
   ],
@@ -61,16 +63,27 @@
       ]
     },
     {
+      "id": "uses",
+      "kicker": "Use cases",
+      "title": "What this is for.",
+      "body": "Nornir turns archive sludge into evidence agents can actually use: biography, arcs, persona and voice memory, search, and review.",
+      "items": [
+        { "title": "Biography and timelines", "body": "Reconstruct projects, roles, places, relationships, correspondence, habits, public writing, and awkward little details that vanish inside export zips." },
+        { "title": "Arcs and themes", "body": "Find long-running threads across mail, messages, posts, photos, health records, Wayback pages, and old databases without pretending one source tells the whole story." },
+        { "title": "Persona and voice", "body": "Feed Huginn with supported observations about preferences, working style, recurring behaviors, language, and tone. No generic trait soup." },
+        { "title": "Search and review", "body": "Inspect cross-source matches, build focused Gmail evidence bundles, and hand a model bounded context instead of dumping a whole private life into a prompt." }
+      ]
+    },
+    {
       "id": "layers",
       "kicker": "System layers",
       "title": "Some parts work. Some are still scaffolding.",
-      "body": "Nornir is inspired by the LLM-WIKI idea: give a model a durable, structured knowledge surface instead of asking it to remember everything from chat. The working storehouse exists today. The companion layers are the direction of travel, not all finished product.",
+      "body": "Nornir is inspired by the LLM-WIKI runtime pattern: give agents a durable, structured knowledge surface instead of asking chat context to pretend it is memory. Nornir is the evidence substrate. Muninn, Huginn, and Mimir are agent work modes on top.",
       "items": [
         { "title": "Nornir - working", "body": "Importers, canonical MySQL tables, runs, artifacts, provenance, search documents, and source handoffs are real code now." },
-        { "title": "Muninn - partial", "body": "Evidence-first biography work has early Gmail slices: important-mail bundles, candidate artifacts, and manual analysis notes." },
-        { "title": "Heimdallr - planned", "body": "The read-only access boundary is specified, but not built yet. Today, code still reads through models and services directly." },
-        { "title": "Mimir - planned", "body": "The presentation layer will handle UI, query surfaces, timelines, source exploration, graph views, and arc views." },
-        { "title": "Huginn - planned", "body": "The synthesis layer is specified, but future work. It must write only from traceable evidence, not confident smoke." }
+        { "title": "Muninn - partial", "body": "Biography mode reads bounded evidence and produces timelines, episodes, people, places, arcs, source maps, and unresolved gaps." },
+        { "title": "Huginn - planned / agent-led", "body": "Runtime memory mode handles source summaries, decisions, concepts, persona and voice pages, annotations, Q&A, and health checks from traceable evidence." },
+        { "title": "Mimir - planned / agent-led", "body": "Publishing mode turns Muninn and Huginn outputs into template-driven static sites, timelines, exhibits, and presentation layers." }
       ]
     },
     {
@@ -85,14 +98,25 @@
       ]
     },
     {
+      "id": "proof",
+      "kicker": "Proof",
+      "title": "The receipts are public. The diary is not.",
+      "body": "Nornir is open enough to inspect the machinery without exposing the private archive it was built for.",
+      "items": [
+        { "title": "Runnable Laravel app", "body": "The repo contains the importers, models, migrations, commands, tests, static analysis config, and project site build." },
+        { "title": "Release gate", "body": "CI runs Pest, PHPStan, Pint, and Rector dry-run against the `nornir_testing` database before the code gets to call itself healthy." },
+        { "title": "No archive leakage", "body": "Private source dumps stay in ignored local storage. Generated markdown is output. MySQL remains the canonical memory store." }
+      ]
+    },
+    {
       "id": "boundaries",
       "kicker": "Boundaries",
       "title": "Good fences. Fewer haunted conclusions.",
       "body": "Nornir is deliberately boring at the storage boundary because personal memory work gets dangerous when the machinery starts improvising.",
       "items": [
         { "title": "MySQL is canonical", "body": "Imported source material belongs in MySQL. Compiled markdown is output, not the source of truth." },
-        { "title": "Heimdallr is read-only", "body": "Access work can inspect. It does not mutate the memory store or smuggle writes through a convenient back door." },
-        { "title": "Huginn needs receipts", "body": "Synthesis can write, but not without traceable support. Pretty lies are still lies, just wearing nicer shoes." }
+        { "title": "Agent work is bounded", "body": "Muninn, Huginn, and Mimir read named evidence or generated outputs. They do not rummage through private archives because a prompt felt ambitious." },
+        { "title": "Huginn needs receipts", "body": "Runtime memory can synthesize, but not without traceable support. Pretty lies are still lies, just wearing nicer shoes." }
       ]
     }
   ],
@@ -106,14 +130,14 @@
       { "title": "Preserve evidence", "body": "Keep attachments, media references, timestamps, participants, labels, URLs, and source-specific identifiers intact." },
       { "title": "Observe carefully", "body": "Write derived observations as their own layer, with the source record still visible underneath." },
       { "title": "Build handoffs", "body": "Produce bounded artifacts for source navigation, important evidence bundles, and biography candidate work." },
-      { "title": "Search and synthesize", "body": "Rebuild search documents and feed later Muninn or Huginn work with evidence, not an undifferentiated text swamp." }
+      { "title": "Search and synthesize", "body": "Rebuild search documents and feed Muninn or Huginn work with evidence, not an undifferentiated text swamp." }
     ]
   },
   "skills": {
     "id": "muninn",
     "kicker": "Muninn",
     "title": "Biography work needs a paper trail.",
-    "body": "Nornir is the storehouse below the synthesis layer. It gives Muninn enough structured evidence to write cautiously, revise cleanly, and avoid turning memory into fan fiction.",
+    "body": "Nornir is the storehouse below the agent work modes. It gives Muninn, Huginn, and Mimir enough structured evidence to work cautiously, revise cleanly, and avoid turning memory into fan fiction.",
     "items": [
       { "title": "Candidate artifacts", "body": "Biography candidates can be built from important mail bundles and source handoffs, with support kept close." },
       { "title": "Manual notes", "body": "Human analysis can be saved as artifacts instead of disappearing into chat history." },

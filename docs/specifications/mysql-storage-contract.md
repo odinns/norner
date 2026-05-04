@@ -58,7 +58,7 @@ Source-owned tables use stable prefixes:
 
 ## Processing rules
 
-- `runs` is the shared operational table for intake, import, Muninn, Huginn, wiki compilation, and bounded Heimdallr work
+- `runs` is the shared operational table for intake, import, Muninn, Huginn, wiki compilation, and bounded agent work
 - every run records a subsystem, operation name, status, started-at timestamp, and idempotency key or equivalent uniqueness input
 - child runs may point at a parent run when one operation fans out into source-specific or stage-specific work
 - use stable source identifiers where possible

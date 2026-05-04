@@ -16,7 +16,7 @@ Receive bounded source material or source descriptors and turn them into tracked
 - uploaded archives
 - configured external paths
 - approved API sync descriptors
-- Heimdallr-fetched bounded artifacts
+- agent-fetched bounded artifacts
 
 ## Outputs
 
@@ -62,7 +62,7 @@ The intake-to-import handoff payload must include:
 
 - intake record id
 - source type
-- access mode such as local-path, archive, api-scope, or heimdallr-fetch
+- access mode such as local-path, archive, api-scope, or bounded-fetch
 - concrete source locator or approved descriptor
 - scope snapshot
 - importer-local options

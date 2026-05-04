@@ -47,7 +47,7 @@ Every generator prompt or skill must define:
 
 ## MCP stance
 
-MCP belongs in Heimdallr and related application services, not in random scripts.
+MCP access belongs behind explicit application services, not in random scripts.
 
 Rules:
 

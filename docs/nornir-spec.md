@@ -11,9 +11,9 @@ Nornir supports:
 - auditable runs, artifacts, and provenance links
 - cross-source search
 - evidence-bound biography reconstruction
-- evidence-supported personality and pattern work
+- LLM-WIKI-style runtime memory for persona, voice, decisions, and supported Q&A
 - evidence-backed decision and judgment capture
-- planned web presentation through Mimir
+- template-driven presentation publishing through Mimir
 
 Nornir is not a wiki. `wiki/` is generated output. The system of record is the database plus the original source archives and external references.
 
@@ -113,9 +113,13 @@ It says:
 
 The handoff is not source data. It is the label that lets later biography tooling work from the right canonical slice without rescanning raw archives or querying too broadly.
 
+### Agent Work Modes
+
+Muninn, Huginn, and Mimir are repo-local agent skills and work modes. They are not Laravel subsystems that get to own truth. They read bounded Nornir evidence, write reviewable outputs, and keep source support visible.
+
 ### Muninn
 
-The evidence-based biography layer.
+The evidence-bound biography mode.
 
 Responsible for:
 
@@ -127,6 +131,8 @@ Responsible for:
 - arcs
 - relationships
 - evidence bundles
+- source maps
+- unresolved gaps
 
 Principles:
 
@@ -134,17 +140,23 @@ Principles:
 - chronology is primary
 - contradictions are surfaced, not smoothed away
 - interpretation is constrained
+- personality inference is out of scope
 
 ### Huginn
 
-The interpretive personality and pattern layer.
+The LLM-WIKI-style runtime memory mode.
 
 Responsible for:
 
+- source summaries
+- concepts
+- decisions
+- annotations
+- supported Q&A outputs
 - recurring behaviors
 - preferences
 - working style
-- personal patterns
+- persona and voice pages
 - thematic clusters
 - evolving self-models
 
@@ -154,6 +166,7 @@ Principles:
 - outputs must be evidence-supported
 - synthesis across sources is expected
 - Huginn must not overwrite Muninn's factual boundary
+- generic trait sludge is deleted, not polished
 
 ### Judgment Records
 
@@ -178,36 +191,17 @@ Principles:
 
 ### Mimir
 
-The planned presentation and interaction surface.
+The planned template-driven publisher mode.
 
 Responsible for:
 
-- UI
-- query surface
-- timeline and source exploration
-- graph and arc views
-- assembling view data from backend contracts
+- static sites and views
+- timelines and source exhibits
+- arc and review pages
+- presentation-ready summaries
+- template-backed output from Muninn and Huginn work
 
-Mimir does not own core domain logic. It waits for stable backend data products instead of letting an early UI decide backend shape.
-
-### Heimdallr
-
-The controlled boundary to external sources.
-
-Responsible for:
-
-- bounded read access
-- source registration
-- fetch operations
-- access rules
-- handoff into intake
-
-Principles:
-
-- read-only by default
-- explicit allow rules
-- no uncontrolled traversal
-- no autonomous crawling
+Mimir does not own core domain logic. It publishes views from supported outputs instead of letting presentation copy become source truth.
 
 ## System Lifecycle
 
@@ -284,13 +278,13 @@ This layer turns useful accumulated judgment into queryable derived state while 
 
 ### 7. Huginn Processing
 
-Huginn synthesizes evidence-supported patterns and personality observations.
+Huginn applies the LLM-WIKI runtime pattern to evidence-supported source summaries, decisions, persona and voice observations, Q&A outputs, annotations, and health checks.
 
 This layer comes after the evidence contracts are solid enough to keep interpretation honest.
 
 ### 8. Presentation
 
-Mimir will expose the system through a web UI once the backend contracts deserve that much attention.
+Mimir will publish static presentation layers from Muninn and Huginn outputs once the source support is strong enough.
 
 Until then, the useful surfaces are CLI commands, MySQL, generated handoffs, search, and review artifacts.
 
@@ -353,7 +347,7 @@ Allowed:
 - Muninn consumes canonical rows and handoffs
 - judgment records consume source evidence, Muninn evidence bundles, validated generator output, and explicit corrections
 - Huginn consumes judgment observations and evidence-supported outputs
-- Mimir consumes backend contracts
+- Mimir consumes Muninn/Huginn outputs and backend contracts
 
 Forbidden:
 

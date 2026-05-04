@@ -93,7 +93,7 @@ Use this order:
 - Muninn does not do personality inference
 - Huginn may synthesize only with evidence
 - judgment records capture decisions, observations, contradictions, corrections, and promoted outputs as derived state with support
-- Heimdallr stays read-only
+- agent source access stays bounded and explicit
 - Mimir does not own core logic
 
 ## Review checklist

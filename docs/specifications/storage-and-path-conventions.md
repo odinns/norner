@@ -87,7 +87,7 @@ Permitted realities:
 
 - directly imported from bounded external locations
 - stored in local ignored `data/sources/`
-- referenced via Heimdallr or explicit source configuration
+- referenced via explicit source configuration
 
 Working rule:
 

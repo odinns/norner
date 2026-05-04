@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="/nornir/assets/site.css">
   </head>
   <body>
+    <canvas class="thread-field" data-thread-field aria-hidden="true"></canvas>
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header" data-reveal>
   <a class="brand" href="/nornir/" aria-label="Nornir home">
@@ -20,9 +21,11 @@
   </a>
   <nav class="site-nav" aria-label="Main navigation">
     <a class="nav-link" href="#sources">Sources</a>
+<a class="nav-link" href="#uses">Uses</a>
 <a class="nav-link" href="#layers">Layers</a>
 <a class="nav-link" href="#pipeline">Pipeline</a>
 <a class="nav-link" href="#evidence">Evidence</a>
+<a class="nav-link" href="#proof">Proof</a>
 <a class="nav-link" href="#boundaries">Boundaries</a>
 <a class="nav-link" href="#why-nornir">Name</a>
   </nav>
@@ -80,32 +83,53 @@ $ php artisan search:rebuild</code></pre>
     </article>
   </div>
 </section>
+<section class="section-shell feature-section" id="uses" data-reveal>
+  <div class="section-intro">
+    <p class="kicker">Use cases</p>
+    <h2>What this is for.</h2>
+    <p>Nornir turns archive sludge into evidence agents can actually use: biography, arcs, persona and voice memory, search, and review.</p>
+  </div>
+  <div class="feature-grid feature-grid-4">
+    <article class="handoff-card">
+      <h3>Biography and timelines</h3>
+      <p>Reconstruct projects, roles, places, relationships, correspondence, habits, public writing, and awkward little details that vanish inside export zips.</p>
+    </article>
+<article class="handoff-card">
+      <h3>Arcs and themes</h3>
+      <p>Find long-running threads across mail, messages, posts, photos, health records, Wayback pages, and old databases without pretending one source tells the whole story.</p>
+    </article>
+<article class="handoff-card">
+      <h3>Persona and voice</h3>
+      <p>Feed Huginn with supported observations about preferences, working style, recurring behaviors, language, and tone. No generic trait soup.</p>
+    </article>
+<article class="handoff-card">
+      <h3>Search and review</h3>
+      <p>Inspect cross-source matches, build focused Gmail evidence bundles, and hand a model bounded context instead of dumping a whole private life into a prompt.</p>
+    </article>
+  </div>
+</section>
 <section class="section-shell feature-section" id="layers" data-reveal>
   <div class="section-intro">
     <p class="kicker">System layers</p>
     <h2>Some parts work. Some are still scaffolding.</h2>
-    <p>Nornir is inspired by the LLM-WIKI idea: give a model a durable, structured knowledge surface instead of asking it to remember everything from chat. The working storehouse exists today. The companion layers are the direction of travel, not all finished product.</p>
+    <p>Nornir is inspired by the LLM-WIKI runtime pattern: give agents a durable, structured knowledge surface instead of asking chat context to pretend it is memory. Nornir is the evidence substrate. Muninn, Huginn, and Mimir are agent work modes on top.</p>
   </div>
-  <div class="feature-grid feature-grid-5">
+  <div class="feature-grid feature-grid-4">
     <article class="handoff-card">
       <h3>Nornir - working</h3>
       <p>Importers, canonical MySQL tables, runs, artifacts, provenance, search documents, and source handoffs are real code now.</p>
     </article>
 <article class="handoff-card">
       <h3>Muninn - partial</h3>
-      <p>Evidence-first biography work has early Gmail slices: important-mail bundles, candidate artifacts, and manual analysis notes.</p>
+      <p>Biography mode reads bounded evidence and produces timelines, episodes, people, places, arcs, source maps, and unresolved gaps.</p>
     </article>
 <article class="handoff-card">
-      <h3>Heimdallr - planned</h3>
-      <p>The read-only access boundary is specified, but not built yet. Today, code still reads through models and services directly.</p>
+      <h3>Huginn - planned / agent-led</h3>
+      <p>Runtime memory mode handles source summaries, decisions, concepts, persona and voice pages, annotations, Q&amp;A, and health checks from traceable evidence.</p>
     </article>
 <article class="handoff-card">
-      <h3>Mimir - planned</h3>
-      <p>The presentation layer will handle UI, query surfaces, timelines, source exploration, graph views, and arc views.</p>
-    </article>
-<article class="handoff-card">
-      <h3>Huginn - planned</h3>
-      <p>The synthesis layer is specified, but future work. It must write only from traceable evidence, not confident smoke.</p>
+      <h3>Mimir - planned / agent-led</h3>
+      <p>Publishing mode turns Muninn and Huginn outputs into template-driven static sites, timelines, exhibits, and presentation layers.</p>
     </article>
   </div>
 </section>
@@ -130,6 +154,27 @@ $ php artisan search:rebuild</code></pre>
     </article>
   </div>
 </section>
+<section class="section-shell feature-section" id="proof" data-reveal>
+  <div class="section-intro">
+    <p class="kicker">Proof</p>
+    <h2>The receipts are public. The diary is not.</h2>
+    <p>Nornir is open enough to inspect the machinery without exposing the private archive it was built for.</p>
+  </div>
+  <div class="feature-grid feature-grid-3">
+    <article class="handoff-card">
+      <h3>Runnable Laravel app</h3>
+      <p>The repo contains the importers, models, migrations, commands, tests, static analysis config, and project site build.</p>
+    </article>
+<article class="handoff-card">
+      <h3>Release gate</h3>
+      <p>CI runs Pest, PHPStan, Pint, and Rector dry-run against the `nornir_testing` database before the code gets to call itself healthy.</p>
+    </article>
+<article class="handoff-card">
+      <h3>No archive leakage</h3>
+      <p>Private source dumps stay in ignored local storage. Generated markdown is output. MySQL remains the canonical memory store.</p>
+    </article>
+  </div>
+</section>
 <section class="section-shell feature-section" id="boundaries" data-reveal>
   <div class="section-intro">
     <p class="kicker">Boundaries</p>
@@ -142,12 +187,12 @@ $ php artisan search:rebuild</code></pre>
       <p>Imported source material belongs in MySQL. Compiled markdown is output, not the source of truth.</p>
     </article>
 <article class="handoff-card">
-      <h3>Heimdallr is read-only</h3>
-      <p>Access work can inspect. It does not mutate the memory store or smuggle writes through a convenient back door.</p>
+      <h3>Agent work is bounded</h3>
+      <p>Muninn, Huginn, and Mimir read named evidence or generated outputs. They do not rummage through private archives because a prompt felt ambitious.</p>
     </article>
 <article class="handoff-card">
       <h3>Huginn needs receipts</h3>
-      <p>Synthesis can write, but not without traceable support. Pretty lies are still lies, just wearing nicer shoes.</p>
+      <p>Runtime memory can synthesize, but not without traceable support. Pretty lies are still lies, just wearing nicer shoes.</p>
     </article>
   </div>
 </section>
@@ -197,7 +242,7 @@ $ php artisan search:rebuild</code></pre>
   <span class="step-marker" aria-hidden="true"></span>
   <div>
     <h3>Search and synthesize</h3>
-    <p>Rebuild search documents and feed later Muninn or Huginn work with evidence, not an undifferentiated text swamp.</p>
+    <p>Rebuild search documents and feed Muninn or Huginn work with evidence, not an undifferentiated text swamp.</p>
   </div>
 </li>
   </ol>
@@ -207,7 +252,7 @@ $ php artisan search:rebuild</code></pre>
   <div class="section-intro">
     <p class="kicker">Muninn</p>
     <h2>Biography work needs a paper trail.</h2>
-    <p>Nornir is the storehouse below the synthesis layer. It gives Muninn enough structured evidence to write cautiously, revise cleanly, and avoid turning memory into fan fiction.</p>
+    <p>Nornir is the storehouse below the agent work modes. It gives Muninn, Huginn, and Mimir enough structured evidence to work cautiously, revise cleanly, and avoid turning memory into fan fiction.</p>
   </div>
   <div class="handoff-grid">
     <article class="handoff-card">

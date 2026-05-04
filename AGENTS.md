@@ -38,7 +38,7 @@ PHPStan types are part of the code contract, not cleanup afterthoughts.
 
 ## Testing Guidelines
 
-Pest is the default framework. Pest architecture tests are mandatory and MUST enforce subsystem boundaries, dependency direction, and forbidden cross-layer access. Name tests by behavior, for example `it_imports_chatgpt_conversations_idempotently` or `it_blocks_unbounded_heimdallr_access`.
+Pest is the default framework. Pest architecture tests are mandatory and MUST enforce subsystem boundaries, dependency direction, and forbidden cross-layer access. Name tests by behavior, for example `it_imports_chatgpt_conversations_idempotently` or `it_blocks_unbounded_agent_source_access`.
 
 ## Commit & Pull Request Guidelines
 
@@ -48,7 +48,7 @@ PRs MUST explain the change, name affected specs or modules, note testing perfor
 
 ## Architecture Notes
 
-MySQL is canonical for imported source material. `wiki/` is compiled markdown output. Heimdallr is read-only. Muninn is evidence-first. Huginn may synthesize, but never without traceable support.
+MySQL is canonical for imported source material. `wiki/` is compiled markdown output. Muninn is evidence-first. Huginn may synthesize, but never without traceable support. Mimir publishes views; it does not own truth.
 
 ## Database Access Rules
 
