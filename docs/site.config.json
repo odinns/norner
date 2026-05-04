@@ -17,6 +17,7 @@
   "nav": [
     { "label": "Sources", "href": "#sources" },
     { "label": "Uses", "href": "#uses" },
+    { "label": "Audience", "href": "#audience" },
     { "label": "Layers", "href": "#layers" },
     { "label": "Muninn", "href": "#muninn" },
     { "label": "Huginn", "href": "#huginn" },
@@ -75,6 +76,17 @@
         { "title": "Arcs and themes", "body": "Find long-running threads across mail, messages, posts, photos, health records, Wayback pages, and old databases without pretending one source tells the whole story." },
         { "title": "Persona and voice", "body": "Feed Huginn with supported observations about preferences, working style, recurring behaviors, language, and tone. No generic trait soup." },
         { "title": "Search and review", "body": "Inspect cross-source matches, build focused Gmail evidence bundles, and hand a model bounded context instead of dumping a whole private life into a prompt." }
+      ]
+    },
+    {
+      "id": "audience",
+      "kicker": "Audience",
+      "title": "Who this is for.",
+      "body": "Nornir is not for normal consumer clicking. It expects someone technical enough to request their archives, backups, exports, and API access, then run a local Laravel app without turning the whole thing into smoke.",
+      "items": [
+        { "title": "The archive nerd", "body": "You know where the exports live, can get Gmail API access working, can read a failing command, and understand why raw private data should stay local." },
+        { "title": "The assisted archive", "body": "It can still be for family, friends, partners, and spouses when a trusted technical person handles the ugly parts: downloads, tokens, backups, imports, and review boundaries." },
+        { "title": "Not a consumer app", "body": "There is no magic upload button that safely understands a whole life. Nornir is infrastructure for people who can operate the machinery or have someone close who can." }
       ]
     },
     {

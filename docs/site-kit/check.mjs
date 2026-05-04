@@ -37,6 +37,7 @@ const run = async () => {
   assert(html.includes('href="/nornir/assets/brand/favicon.svg"'), 'Favicon uses the GitHub Pages base path.');
   assert(html.includes('href="#sources"') && html.includes('id="sources"'), 'Navigation anchor for sources exists.');
   assert(html.includes('href="#uses"') && html.includes('id="uses"'), 'Navigation anchor for uses exists.');
+  assert(html.includes('href="#audience"') && html.includes('id="audience"'), 'Navigation anchor for audience exists.');
   assert(html.includes('href="#layers"') && html.includes('id="layers"'), 'Navigation anchor for layers exists.');
   assert(html.includes('href="#muninn"') && html.includes('id="muninn"'), 'Navigation anchor for Muninn exists.');
   assert(html.includes('href="#huginn"') && html.includes('id="huginn"'), 'Navigation anchor for Huginn exists.');
@@ -49,6 +50,10 @@ const run = async () => {
   assert(html.includes('php artisan import:gmail'), 'Gmail import command specimen is present.');
   assert(html.includes('evidence-first memory system'), 'Nornir positioning copy is present.');
   assert(html.includes('What this is for.'), 'Use cases section copy is present.');
+  assert(html.includes('Who this is for.'), 'Audience section copy is present.');
+  assert(html.includes('Nornir is not for normal consumer clicking.'), 'Audience section excludes generic consumer users.');
+  assert(html.includes('request their archives, backups, exports, and API access'), 'Audience section names archive access work.');
+  assert(html.includes('family, friends, partners, and spouses'), 'Audience section includes technically assisted close relationships.');
   assert(html.includes('LLM-WIKI'), 'LLM-WIKI inspiration is present.');
   assert(html.includes('The receipts are public. The diary is not.'), 'Proof section copy is present.');
   assert(html.includes('Muninn - partial - agent led'), 'Muninn layer is marked as partial and agent-led.');
