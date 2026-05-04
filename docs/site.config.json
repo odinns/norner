@@ -18,6 +18,9 @@
     { "label": "Sources", "href": "#sources" },
     { "label": "Uses", "href": "#uses" },
     { "label": "Layers", "href": "#layers" },
+    { "label": "Muninn", "href": "#muninn" },
+    { "label": "Huginn", "href": "#huginn" },
+    { "label": "Mimir", "href": "#mimir" },
     { "label": "Pipeline", "href": "#pipeline" },
     { "label": "Evidence", "href": "#evidence" },
     { "label": "Proof", "href": "#proof" },
@@ -77,13 +80,46 @@
     {
       "id": "layers",
       "kicker": "System layers",
-      "title": "Some parts work. Some are still scaffolding.",
-      "body": "Nornir is inspired by the LLM-WIKI runtime pattern: give agents a durable, structured knowledge surface instead of asking chat context to pretend it is memory. Nornir is the evidence substrate. Muninn, Huginn, and Mimir are agent work modes on top.",
+      "title": "The substrate is Laravel. The work modes are skills.",
+      "body": "Nornir is inspired by the LLM-WIKI runtime pattern: give agents a durable, structured knowledge surface instead of asking chat context to pretend it is memory. Nornir is the evidence substrate. Muninn, Huginn, and Mimir are repo-local agent skills on top.",
       "items": [
         { "title": "Nornir - working", "body": "Importers, canonical MySQL tables, runs, artifacts, provenance, search documents, and source handoffs are real code now." },
         { "title": "Muninn - partial - agent led", "body": "Biography mode reads bounded evidence and produces timelines, episodes, people, places, arcs, source maps, and unresolved gaps." },
-        { "title": "Huginn - planned / agent-led", "body": "Runtime memory mode handles source summaries, decisions, concepts, persona and voice pages, annotations, Q&A, and health checks from traceable evidence." },
-        { "title": "Mimir - planned / agent-led", "body": "Publishing mode turns Muninn and Huginn outputs into template-driven static sites, timelines, exhibits, and presentation layers." }
+        { "title": "Huginn - agent skill", "body": "Runtime memory mode handles source summaries, decisions, concepts, persona and voice pages, annotations, Q&A, and health checks from traceable evidence." },
+        { "title": "Mimir - agent skill", "body": "Publishing mode turns Muninn and Huginn outputs into template-driven static sites, timelines, exhibits, and presentation layers." }
+      ]
+    },
+    {
+      "id": "muninn",
+      "kicker": "Muninn",
+      "title": "Biography without the fan fiction.",
+      "body": "Muninn reads bounded Nornir evidence and turns it into biography-facing structure. It works from named handoffs, review artifacts, canonical rows, source maps, and evidence bundles. The output is chronology, not mythology.",
+      "items": [
+        { "title": "What it builds", "body": "Timelines, dated facts, episodes, people, places, relationships, project arcs, contradiction notes, unresolved gaps, and source maps." },
+        { "title": "How it reads", "body": "It starts with the smallest useful evidence boundary and keeps source ids, run ids, artifact ids, dates, and file paths attached to claim-bearing output." },
+        { "title": "What it refuses", "body": "Muninn refuses unsupported story smoothing, personality inference, invented dates, merged identities, and clean narrative glue where the evidence is still messy." }
+      ]
+    },
+    {
+      "id": "huginn",
+      "kicker": "Huginn",
+      "title": "Runtime memory with receipts.",
+      "body": "Huginn adapts the LLM-WIKI runtime pattern for Nornir. It keeps a durable working memory surface for source summaries, concepts, decisions, self/persona/voice pages, annotations, Q&A outputs, and wiki health checks.",
+      "items": [
+        { "title": "What it builds", "body": "Source summaries, reusable concept notes, decision records, supported Q&A pages, annotation cleanup summaries, contradiction lists, and persona or voice pages." },
+        { "title": "How it calibrates", "body": "It processes annotations before synthesis: wrong claims get removed, vague claims get rewritten or deleted, kept claims stay, and missing notes become gaps until evidence supports them." },
+        { "title": "What it refuses", "body": "Huginn deletes generic trait sludge, unsupported persona claims, personality-test truthiness, flattering contradiction cleanup, and any answer built from vibes instead of evidence." }
+      ]
+    },
+    {
+      "id": "mimir",
+      "kicker": "Mimir",
+      "title": "Publishing is downstream.",
+      "body": "Mimir turns supported outputs into static presentation layers. It renders sites, timelines, exhibits, arc views, review pages, and small presentation surfaces from templates. The rule is blunt: presentation is not source truth.",
+      "items": [
+        { "title": "What it builds", "body": "Static pages, generated HTML/CSS/JS assets, timeline views, source exhibits, review dashboards, arc pages, and presentation-ready summaries." },
+        { "title": "How it publishes", "body": "It reads named Muninn and Huginn outputs, checks that claims carry support, keeps copy short, and preserves provenance cues such as dates, refs, source labels, links, or footnotes." },
+        { "title": "What it refuses", "body": "Mimir does not invent facts, leak private archives, hide missing provenance, become importer logic, or make generated presentation output the system of record." }
       ]
     },
     {

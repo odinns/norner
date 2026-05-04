@@ -38,7 +38,7 @@ Still rough or intentionally deferred:
 
 - Mimir web UI
 - durable Muninn biography workbench
-- full Huginn personality synthesis
+- full Huginn personality synthesis beyond the repo-local skill
 - judgment records for decisions, observations, contradictions, corrections, and promoted outputs
 - generic public importers for Monique and FidoNet companion databases
 
@@ -191,7 +191,7 @@ Principles:
 
 ### Mimir
 
-The planned template-driven publisher mode.
+The template-driven publisher mode.
 
 Responsible for:
 
