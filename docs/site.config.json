@@ -81,7 +81,7 @@
       "body": "Nornir is inspired by the LLM-WIKI runtime pattern: give agents a durable, structured knowledge surface instead of asking chat context to pretend it is memory. Nornir is the evidence substrate. Muninn, Huginn, and Mimir are agent work modes on top.",
       "items": [
         { "title": "Nornir - working", "body": "Importers, canonical MySQL tables, runs, artifacts, provenance, search documents, and source handoffs are real code now." },
-        { "title": "Muninn - partial", "body": "Biography mode reads bounded evidence and produces timelines, episodes, people, places, arcs, source maps, and unresolved gaps." },
+        { "title": "Muninn - partial - agent led", "body": "Biography mode reads bounded evidence and produces timelines, episodes, people, places, arcs, source maps, and unresolved gaps." },
         { "title": "Huginn - planned / agent-led", "body": "Runtime memory mode handles source summaries, decisions, concepts, persona and voice pages, annotations, Q&A, and health checks from traceable evidence." },
         { "title": "Mimir - planned / agent-led", "body": "Publishing mode turns Muninn and Huginn outputs into template-driven static sites, timelines, exhibits, and presentation layers." }
       ]

@@ -15,46 +15,51 @@ const drawThreadField = () => {
 
   const colors = ['#276f86', '#7b4f19', '#b84a35'];
   const shapes = ['square', 'triangle', 'round'];
-  const strandCount = 30;
+  const strandCount = 18;
+  const targetFrameDuration = 1000 / 24;
   const strands = Array.from({ length: strandCount }, (_, strand) => ({
-      color: colors[strand % colors.length],
-      phase: Math.random() * Math.PI * 2,
-      shape: shapes[strand % shapes.length],
-      speed: 0.32 + Math.random() * 0.46,
-      strand,
-      weave: 20 + Math.random() * 42,
-      x: (strand + 0.5) / strandCount,
-      size: 2 + Math.random() * 2.2,
-    }));
+    color: colors[strand % colors.length],
+    phase: Math.random() * Math.PI * 2,
+    shape: shapes[strand % shapes.length],
+    speed: 0.22 + Math.random() * 0.28,
+    strand,
+    weave: 16 + Math.random() * 28,
+    x: (strand + 0.5) / strandCount,
+    size: 1.8 + Math.random() * 1.8,
+  }));
 
   let width = 0;
   let height = 0;
-  let documentHeight = 0;
   let animationFrame = 0;
+  let lastDrawTime = 0;
 
   const resize = () => {
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
 
-    width = document.documentElement.scrollWidth;
-    documentHeight = Math.max(
-      document.body.scrollHeight,
-      document.documentElement.scrollHeight,
-      document.body.offsetHeight,
-      document.documentElement.offsetHeight,
-    );
-    height = documentHeight;
-    canvas.style.height = `${documentHeight}px`;
+    width = window.innerWidth;
+    height = window.innerHeight;
     canvas.width = Math.max(1, Math.floor(width * ratio));
     canvas.height = Math.max(1, Math.floor(height * ratio));
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
   };
 
   const draw = (time) => {
+    animationFrame = window.requestAnimationFrame(draw);
+
+    if (document.hidden) {
+      return;
+    }
+
+    if (time - lastDrawTime < targetFrameDuration) {
+      return;
+    }
+
+    lastDrawTime = time;
     context.clearRect(0, 0, width, height);
 
     strands.forEach((strand) => {
-      const spacing = 10 + (strand.strand % 4) * 2;
-      const drift = (time * 0.024 * strand.speed) % spacing;
+      const spacing = 18 + (strand.strand % 4) * 4;
+      const drift = (time * 0.018 * strand.speed) % spacing;
 
       for (let y = -spacing + drift; y < height + spacing; y += spacing) {
         const baseX = strand.x * width;
@@ -87,7 +92,6 @@ const drawThreadField = () => {
     });
 
     context.globalAlpha = 1;
-    animationFrame = window.requestAnimationFrame(draw);
   };
 
   resize();

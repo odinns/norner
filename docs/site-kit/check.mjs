@@ -48,7 +48,7 @@ const run = async () => {
   assert(html.includes('What this is for.'), 'Use cases section copy is present.');
   assert(html.includes('LLM-WIKI'), 'LLM-WIKI inspiration is present.');
   assert(html.includes('The receipts are public. The diary is not.'), 'Proof section copy is present.');
-  assert(html.includes('Muninn - partial'), 'Muninn layer is marked as partial.');
+  assert(html.includes('Muninn - partial - agent led'), 'Muninn layer is marked as partial and agent-led.');
   assert(html.includes('Huginn - planned / agent-led'), 'Huginn layer is marked as planned and agent-led.');
   assert(html.includes('Mimir - planned / agent-led'), 'Mimir layer is marked as planned and agent-led.');
   assert(!html.includes('Heimdallr'), 'Retired access-layer name is absent from generated site HTML.');
@@ -56,9 +56,12 @@ const run = async () => {
   assert(html.indexOf('Mimir - planned / agent-led') > html.indexOf('Huginn - planned / agent-led'), 'Mimir remains the last planned agent layer.');
   assert(html.includes('MySQL is canonical'), 'Storage boundary copy is present.');
   assert(html.includes('data-thread-field'), 'Thread field canvas is present.');
+  assert(css.includes('.thread-field {\n  position: fixed'), 'Thread field is viewport bounded.');
   assert(css.includes('@media (prefers-reduced-motion: reduce)'), 'Reduced-motion CSS is present.');
   assert(js.includes('prefers-reduced-motion: reduce'), 'Reduced-motion JS guard is present.');
   assert(js.includes('drawThreadField'), 'Thread field script is present.');
+  assert(js.includes('targetFrameDuration'), 'Thread field animation is throttled.');
+  assert(js.includes('document.hidden'), 'Thread field pauses work in hidden tabs.');
   assert(!html.includes('{{'), 'Generated HTML has no leftover template tokens.');
   assert(!html.includes('Gjallr') && !html.includes('/gjallr/'), 'Gjallr copy and paths are gone.');
   assert(muninnSkill.includes('name: muninn-biography'), 'Muninn skill has a valid name.');
