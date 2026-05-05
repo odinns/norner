@@ -1,16 +1,16 @@
 {
   "site": {
-    "name": "Nornir",
-    "basePath": "/nornir/",
-    "repoUrl": "https://github.com/odinns/nornir",
-    "readmeUrl": "https://github.com/odinns/nornir#readme",
-    "licenseUrl": "https://github.com/odinns/nornir/blob/main/LICENSE",
+    "name": "Norner",
+    "basePath": "/norner/",
+    "repoUrl": "https://github.com/odinns/norner",
+    "readmeUrl": "https://github.com/odinns/norner#readme",
+    "licenseUrl": "https://github.com/odinns/norner/blob/main/LICENSE",
     "tagline": "Turn personal archives into traceable memory.",
-    "description": "Nornir imports personal source archives into MySQL, keeps evidence attached, and produces bounded handoffs for biography, search, and AI-assisted synthesis.",
-    "skin": "nornir-light",
+    "description": "Norner imports personal source archives into MySQL, keeps evidence attached, and produces bounded handoffs for biography, search, and AI-assisted synthesis.",
+    "skin": "norner-light",
     "logo": {
-      "mark": "assets/brand/nornir-mark.svg",
-      "wordmark": "assets/brand/nornir-logo.svg",
+      "mark": "assets/brand/norner-mark.svg",
+      "wordmark": "assets/brand/norner-logo.svg",
       "favicon": "assets/brand/favicon.svg"
     }
   },
@@ -24,14 +24,14 @@
     { "label": "Evidence", "href": "#evidence" },
     { "label": "Proof", "href": "#proof" },
     { "label": "Boundaries", "href": "#boundaries" },
-    { "label": "Name", "href": "#why-nornir" }
+    { "label": "Name", "href": "#why-norner" }
   ],
   "hero": {
     "eyebrow": "Personal archive infrastructure for Laravel",
     "title": "Turn personal archives into traceable memory.",
-    "body": "Nornir is an evidence-first memory system. It imports mail, chats, social exports, health records, archived websites, and old message bases into clean Laravel models so later synthesis has receipts instead of vibes.",
-    "primaryCta": { "label": "View on GitHub", "href": "https://github.com/odinns/nornir" },
-    "secondaryCta": { "label": "Read the README", "href": "https://github.com/odinns/nornir#readme" }
+    "body": "Norner is an evidence-first memory system. It imports mail, chats, social exports, health records, archived websites, and old message bases into clean Laravel models so later synthesis has receipts instead of vibes.",
+    "primaryCta": { "label": "View on GitHub", "href": "https://github.com/odinns/norner" },
+    "secondaryCta": { "label": "Read the README", "href": "https://github.com/odinns/norner#readme" }
   },
   "terminals": [
     {
@@ -56,7 +56,7 @@
       "id": "sources",
       "kicker": "Sources",
       "title": "Messy history goes in. Named records come out.",
-      "body": "Nornir treats each archive as a source with its own shape, not as generic text mulch.",
+      "body": "Norner treats each archive as a source with its own shape, not as generic text mulch.",
       "items": [
         { "title": "Mail and threads", "body": "Gmail messages, labels, attachments, thread links, important-mail triage, and source-page handoffs." },
         { "title": "Chats and exports", "body": "ChatGPT conversations, Apple Messages, Facebook, Instagram, Twitter, LinkedIn, and their source-specific media references." },
@@ -68,7 +68,7 @@
       "id": "uses",
       "kicker": "Use cases",
       "title": "What this is for.",
-      "body": "Nornir turns archive sludge into evidence agents can actually use: biography, arcs, persona and voice memory, search, and review.",
+      "body": "Norner turns archive sludge into evidence agents can actually use: biography, arcs, persona and voice memory, search, and review.",
       "items": [
         { "title": "Biography and timelines", "body": "Reconstruct projects, roles, places, relationships, correspondence, habits, public writing, and awkward little details that vanish inside export zips." },
         { "title": "Arcs and themes", "body": "Find long-running threads across mail, messages, posts, photos, health records, Wayback pages, and old databases without pretending one source tells the whole story." },
@@ -80,20 +80,20 @@
       "id": "audience",
       "kicker": "Audience",
       "title": "Who this is for.",
-      "body": "Nornir is not for normal consumer clicking. It expects someone technical enough to request their archives, backups, exports, and API access, then run a local Laravel app without turning the whole thing into smoke.",
+      "body": "Norner is not for normal consumer clicking. It expects someone technical enough to request their archives, backups, exports, and API access, then run a local Laravel app without turning the whole thing into smoke.",
       "items": [
         { "title": "The archive nerd", "body": "You know where the exports live, can get Gmail API access working, can read a failing command, and understand why raw private data should stay local." },
         { "title": "The assisted archive", "body": "It can still be for family, friends, partners, and spouses when a trusted technical person handles the ugly parts: downloads, tokens, backups, imports, and review boundaries." },
-        { "title": "Not a consumer app", "body": "There is no magic upload button that safely understands a whole life. Nornir is infrastructure for people who can operate the machinery or have someone close who can." }
+        { "title": "Not a consumer app", "body": "There is no magic upload button that safely understands a whole life. Norner is infrastructure for people who can operate the machinery or have someone close who can." }
       ]
     },
     {
       "id": "layers",
       "kicker": "System layers",
       "title": "The substrate is Laravel. The work modes are skills.",
-      "body": "Nornir is inspired by the LLM-WIKI runtime pattern: give agents a durable, structured knowledge surface instead of asking chat context to pretend it is memory. Nornir is the evidence substrate. Muninn, Huginn, and Mimir are repo-local agent skills on top.",
+      "body": "Norner is inspired by the LLM-WIKI runtime pattern: give agents a durable, structured knowledge surface instead of asking chat context to pretend it is memory. Norner is the evidence substrate. Muninn, Huginn, and Mimir are repo-local agent skills on top.",
       "items": [
-        { "title": "Nornir - working", "body": "Importers, canonical MySQL tables, runs, artifacts, provenance, search documents, and source handoffs are real code now." },
+        { "title": "Norner - working", "body": "Importers, canonical MySQL tables, runs, artifacts, provenance, search documents, and source handoffs are real code now." },
         { "title": "Muninn - partial - agent led", "body": "Biography mode reads bounded evidence and produces timelines, episodes, people, places, arcs, source maps, and unresolved gaps." },
         { "title": "Huginn - agent skill", "body": "Runtime memory mode handles source summaries, decisions, concepts, persona and voice pages, annotations, Q&A, and health checks from traceable evidence." },
         { "title": "Mimir - agent skill", "body": "Publishing mode turns Muninn and Huginn outputs into template-driven static sites, timelines, exhibits, and presentation layers." }
@@ -103,7 +103,7 @@
       "id": "muninn",
       "kicker": "Muninn",
       "title": "Biography without the fan fiction.",
-      "body": "Muninn reads bounded Nornir evidence and turns it into biography-facing structure. It works from named handoffs, review artifacts, canonical rows, source maps, and evidence bundles. The output is chronology, not mythology.",
+      "body": "Muninn reads bounded Norner evidence and turns it into biography-facing structure. It works from named handoffs, review artifacts, canonical rows, source maps, and evidence bundles. The output is chronology, not mythology.",
       "items": [
         { "title": "What it builds", "body": "Timelines, dated facts, episodes, people, places, relationships, project arcs, contradiction notes, unresolved gaps, and source maps." },
         { "title": "How it reads", "body": "It starts with the smallest useful evidence boundary and keeps source ids, run ids, artifact ids, dates, and file paths attached to claim-bearing output." },
@@ -114,7 +114,7 @@
       "id": "huginn",
       "kicker": "Huginn",
       "title": "Runtime memory with receipts.",
-      "body": "Huginn adapts the LLM-WIKI runtime pattern for Nornir. It keeps a durable working memory surface for source summaries, concepts, decisions, self/persona/voice pages, annotations, Q&A outputs, and wiki health checks.",
+      "body": "Huginn adapts the LLM-WIKI runtime pattern for Norner. It keeps a durable working memory surface for source summaries, concepts, decisions, self/persona/voice pages, annotations, Q&A outputs, and wiki health checks.",
       "items": [
         { "title": "What it builds", "body": "Source summaries, reusable concept notes, decision records, supported Q&A pages, annotation cleanup summaries, contradiction lists, and persona or voice pages." },
         { "title": "How it calibrates", "body": "It processes annotations before synthesis: wrong claims get removed, vague claims get rewritten or deleted, kept claims stay, and missing notes become gaps until evidence supports them." },
@@ -136,7 +136,7 @@
       "id": "evidence",
       "kicker": "Evidence",
       "title": "The claim is not enough.",
-      "body": "Muninn work is evidence-first. Nornir keeps observations, source handoffs, artifacts, and provenance attached so future biography work can show where each claim came from.",
+      "body": "Muninn work is evidence-first. Norner keeps observations, source handoffs, artifacts, and provenance attached so future biography work can show where each claim came from.",
       "items": [
         { "title": "Source handoffs", "body": "Each importer can write bounded artifacts that describe what a source page proves, what it suggests, and what still needs human judgment." },
         { "title": "Observations", "body": "Derived facts live beside raw imported records. They do not overwrite the source or pretend interpretation is capture." },
@@ -147,10 +147,10 @@
       "id": "proof",
       "kicker": "Proof",
       "title": "The receipts are public. The diary is not.",
-      "body": "Nornir is open enough to inspect the machinery without exposing the private archive it was built for.",
+      "body": "Norner is open enough to inspect the machinery without exposing the private archive it was built for.",
       "items": [
         { "title": "Runnable Laravel app", "body": "The repo contains the importers, models, migrations, commands, tests, static analysis config, and project site build." },
-        { "title": "Release gate", "body": "CI runs Pest, PHPStan, Pint, and Rector dry-run against the `nornir_testing` database before the code gets to call itself healthy." },
+        { "title": "Release gate", "body": "CI runs Pest, PHPStan, Pint, and Rector dry-run against the `norner_testing` database before the code gets to call itself healthy." },
         { "title": "No archive leakage", "body": "Private source dumps stay in ignored local storage. Generated markdown is output. MySQL remains the canonical memory store." }
       ]
     },
@@ -158,7 +158,7 @@
       "id": "boundaries",
       "kicker": "Boundaries",
       "title": "Good fences. Fewer haunted conclusions.",
-      "body": "Nornir is deliberately boring at the storage boundary because personal memory work gets dangerous when the machinery starts improvising.",
+      "body": "Norner is deliberately boring at the storage boundary because personal memory work gets dangerous when the machinery starts improvising.",
       "items": [
         { "title": "MySQL is canonical", "body": "Imported source material belongs in MySQL. Compiled markdown is output, not the source of truth." },
         { "title": "Agent work is bounded", "body": "Muninn, Huginn, and Mimir read named evidence or generated outputs. They do not rummage through private archives because a prompt felt ambitious." },
@@ -183,7 +183,7 @@
     "id": "muninn",
     "kicker": "Muninn",
     "title": "Biography work needs a paper trail.",
-    "body": "Nornir is the storehouse below the agent work modes. It gives Muninn, Huginn, and Mimir enough structured evidence to work cautiously, revise cleanly, and avoid turning memory into fan fiction.",
+    "body": "Norner is the storehouse below the agent work modes. It gives Muninn, Huginn, and Mimir enough structured evidence to work cautiously, revise cleanly, and avoid turning memory into fan fiction.",
     "items": [
       { "title": "Candidate artifacts", "body": "Biography candidates can be built from important mail bundles and source handoffs, with support kept close." },
       { "title": "Manual notes", "body": "Human analysis can be saved as artifacts instead of disappearing into chat history." },
@@ -194,7 +194,7 @@
     "id": "handoffs",
     "kicker": "AI handoffs",
     "title": "Give the model rails.",
-    "body": "Nornir does not ask an AI to rummage through raw exports and improvise. It builds scoped, evidence-backed handoffs so a model can help without quietly inventing the load-bearing parts.",
+    "body": "Norner does not ask an AI to rummage through raw exports and improvise. It builds scoped, evidence-backed handoffs so a model can help without quietly inventing the load-bearing parts.",
     "items": [
       { "title": "Bounded context", "body": "Source-page handoffs keep the relevant records together and leave unrelated archive noise outside the prompt." },
       { "title": "Explicit uncertainty", "body": "Artifacts can carry misses, gaps, and weak signals instead of sanding every edge into false confidence." },
@@ -228,21 +228,21 @@
     "id": "storage-boundary",
     "kicker": "Storage rule",
     "title": "MySQL is canonical. Markdown is compiled output.",
-    "body": "Nornir keeps imported source material in the database, writes compiled markdown under `wiki/`, and keeps private source dumps under ignored local storage. The public repo gets the machinery, not the diary."
+    "body": "Norner keeps imported source material in the database, writes compiled markdown under `wiki/`, and keeps private source dumps under ignored local storage. The public repo gets the machinery, not the diary."
   },
   "nameStory": {
-    "id": "why-nornir",
-    "kicker": "Why Nornir?",
+    "id": "why-norner",
+    "kicker": "Why Norner?",
     "title": "Threads, fate, memory. Fine, one myth reference.",
     "body": "The Norns tend the threads. That fits a project that turns scattered personal archives into traceable memory without pretending the thread explains itself."
   },
   "cta": {
     "title": "Build from the receipts.",
-    "body": "Nornir is for the unglamorous part of personal AI work: importing the sources, keeping the boundaries clean, and making later synthesis answerable to evidence.",
+    "body": "Norner is for the unglamorous part of personal AI work: importing the sources, keeping the boundaries clean, and making later synthesis answerable to evidence.",
     "links": [
-      { "label": "GitHub repo", "href": "https://github.com/odinns/nornir" },
-      { "label": "README", "href": "https://github.com/odinns/nornir#readme" },
-      { "label": "MIT license", "href": "https://github.com/odinns/nornir/blob/main/LICENSE" }
+      { "label": "GitHub repo", "href": "https://github.com/odinns/norner" },
+      { "label": "README", "href": "https://github.com/odinns/norner#readme" },
+      { "label": "MIT license", "href": "https://github.com/odinns/norner/blob/main/LICENSE" }
     ]
   },
   "footer": {

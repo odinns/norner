@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Define how Nornir captures evidence-backed judgment without turning generated markdown or model output into truth.
+Define how Norner captures evidence-backed judgment without turning generated markdown or model output into truth.
 
 This layer covers decisions, observations, contradictions, corrections, and promoted analyses. It is not a new source system. It is derived state built from canonical source rows, evidence bundles, and explicit user corrections.
 
@@ -173,7 +173,7 @@ A promoted output must record:
 
 ## Acceptance checks
 
-- Nornir can answer "what did I decide, why, and what supported it?"
-- Nornir can show recurring behavior without jumping straight to personality fog
-- Nornir can preserve a correction and regenerate affected output
+- Norner can answer "what did I decide, why, and what supported it?"
+- Norner can show recurring behavior without jumping straight to personality fog
+- Norner can preserve a correction and regenerate affected output
 - generated pages can be challenged back to source rows, evidence bundles, or corrections

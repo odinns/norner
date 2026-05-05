@@ -1,4 +1,4 @@
-# ChatGPT To Nornir Importer
+# ChatGPT To Norner Importer
 
 ## Goal
 
@@ -42,7 +42,7 @@ Use stable export identifiers for conversations, nodes, messages, and assets.
 - preserve roles
 - preserve raw float source times and normalized UTC datetimes for chronology work
 - derive visible transcript rows separately
-- read directly from approved bounded local paths when available instead of requiring a copied staging mirror inside Nornir
+- read directly from approved bounded local paths when available instead of requiring a copied staging mirror inside Norner
 - when multiple local roots are configured, treat them as an explicit allowlist and record which root supplied the imported archive or files
 
 ## Incremental behavior

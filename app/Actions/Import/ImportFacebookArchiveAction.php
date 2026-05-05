@@ -21,7 +21,7 @@ use App\Models\FacebookReaction;
 use App\Models\FacebookSocialEdge;
 use App\Models\FacebookThread;
 use App\Models\Run;
-use App\Services\Nornir\ProvenanceWriter;
+use App\Services\Norner\ProvenanceWriter;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;

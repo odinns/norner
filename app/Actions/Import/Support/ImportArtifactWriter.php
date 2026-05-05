@@ -7,7 +7,7 @@ namespace App\Actions\Import\Support;
 use App\Data\Intake\ImporterDispatchData;
 use App\Data\Shared\RecordArtifactData;
 use App\Models\Run;
-use App\Services\Nornir\ArtifactRecorder;
+use App\Services\Norner\ArtifactRecorder;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 

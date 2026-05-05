@@ -47,7 +47,7 @@ it('maps linkedin importer tables through explicit eloquent model contracts', fu
     $project = new LinkedinProject([
         'started_on' => '2024-01-01 00:00:00',
         'finished_on' => '2024-06-01 00:00:00',
-        'raw_project' => ['title' => 'Nornir'],
+        'raw_project' => ['title' => 'Norner'],
     ]);
     $skill = new LinkedinSkill;
     $language = new LinkedinLanguage;

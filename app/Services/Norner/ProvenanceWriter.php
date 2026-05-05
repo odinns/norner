@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Services\Nornir;
+namespace App\Services\Norner;
 
 use App\Data\Shared\WriteProvenanceLinkData;
 use App\Models\ProvenanceLink;

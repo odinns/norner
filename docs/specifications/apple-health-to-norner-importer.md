@@ -1,4 +1,4 @@
-# Apple Health To Nornir Importer
+# Apple Health To Norner Importer
 
 ## Goal
 

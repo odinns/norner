@@ -22,7 +22,7 @@ use App\Models\FidonetThread;
 use App\Models\FidonetThreadMessage;
 use App\Models\FidonetThreadObservation;
 use App\Models\Run;
-use App\Services\Nornir\ProvenanceWriter;
+use App\Services\Norner\ProvenanceWriter;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;

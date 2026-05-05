@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Services\Nornir;
+namespace App\Services\Norner;
 
 use App\Data\Shared\RecordArtifactData;
 use App\Models\RunArtifact;

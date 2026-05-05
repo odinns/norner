@@ -1,9 +1,9 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "odinn/nornir",
+    "name": "odinn/norner",
     "type": "project",
-    "description": "Nornir: a Laravel-based system for ingesting, processing, and presenting personal source material.",
-    "keywords": ["laravel", "nornir", "biography", "import"],
+    "description": "Norner: a Laravel-based system for ingesting, processing, and presenting personal source material.",
+    "keywords": ["laravel", "norner", "biography", "import"],
     "license": "MIT",
     "require": {
         "php": "^8.4",

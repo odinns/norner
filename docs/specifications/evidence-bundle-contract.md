@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Define the first evidence bundle shape Nornir can rely on.
+Define the first evidence bundle shape Norner can rely on.
 
 This is not a universal evidence framework. It is the contract for the current review bundle format, starting with Gmail important mail. Make the next bundle earn its differences instead of pretending this one solved every future case.
 

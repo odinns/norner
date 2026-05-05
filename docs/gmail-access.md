@@ -1,6 +1,6 @@
 # Gmail Access
 
-Nornir imports Gmail through the official Gmail API with the read-only scope.
+Norner imports Gmail through the official Gmail API with the read-only scope.
 
 It does not scrape Gmail. It does not need your Google password. It stores an OAuth token beside the credentials file you provide, so keep that directory private.
 
@@ -10,7 +10,7 @@ Official Google docs:
 - Gmail API scopes: https://developers.google.com/workspace/gmail/api/auth/scopes
 - Google Cloud OAuth clients: https://developers.google.com/identity/protocols/oauth2
 
-## What Nornir Needs
+## What Norner Needs
 
 - A Google Cloud project.
 - Gmail API enabled for that project.
@@ -37,7 +37,7 @@ data/sources/gmail/credentials.json
 
 If Google marks the app as testing, add your own Google account as a test user.
 
-## Authorize Nornir
+## Authorize Norner
 
 Run:
 
@@ -45,7 +45,7 @@ Run:
 php artisan gmail:auth data/sources/gmail/credentials.json
 ```
 
-Nornir prints a Google authorization URL. Open it, approve read-only Gmail access, then copy the returned `code` value back into the terminal.
+Norner prints a Google authorization URL. Open it, approve read-only Gmail access, then copy the returned `code` value back into the terminal.
 
 The command writes:
 
@@ -101,25 +101,25 @@ The real run writes normalized `body_plain` into already imported Gmail rows and
 
 ## Triage Important Mail
 
-Nornir has a local important-mail triage command built for quick biography/reply review:
+Norner has a local important-mail triage command built for quick biography/reply review:
 
 ```bash
-NORNIR_GMAIL_CREDENTIALS=data/sources/gmail/credentials.json php artisan gmail:triage-important --window="last 14 days"
+NORNER_GMAIL_CREDENTIALS=data/sources/gmail/credentials.json php artisan gmail:triage-important --window="last 14 days"
 ```
 
 Optional configuration lives in:
 
 ```text
 config/gmail_triage.php
-NORNIR_GMAIL_CREDENTIALS=/ignored/path/to/credentials.json
-NORNIR_GMAIL_TRIAGE_RULES=/ignored/path/to/rules.json
+NORNER_GMAIL_CREDENTIALS=/ignored/path/to/credentials.json
+NORNER_GMAIL_TRIAGE_RULES=/ignored/path/to/rules.json
 ```
 
 Keep personal triage rules under `data/` or another ignored path. Do not commit real correspondence rules unless they are fully synthetic.
 
 ## Build Important Mail Evidence
 
-After a successful Gmail import, Nornir can build a review bundle from the imported canonical rows:
+After a successful Gmail import, Norner can build a review bundle from the imported canonical rows:
 
 ```bash
 php artisan evidence:gmail-important --run-id=123
@@ -139,7 +139,7 @@ php artisan evidence:gmail-important --run-id=123 --rules=data/sources/gmail/imp
 php artisan evidence:gmail-important --run-id=123 --json
 ```
 
-The bundle includes message bodies, labels, scoring reason, next action, and provenance refs back to `gmail_messages:{message_id}`. Nornir also records a Muninn child run and a `gmail-important-evidence-bundle` review artifact.
+The bundle includes message bodies, labels, scoring reason, next action, and provenance refs back to `gmail_messages:{message_id}`. Norner also records a Muninn child run and a `gmail-important-evidence-bundle` review artifact.
 
 For the human review step after this command, use [operator-workflow.md](operator-workflow.md). It covers `jq` inspection, ignored private notes, read-only SQL checks, and preserving provenance refs.
 
@@ -151,11 +151,11 @@ Google Takeout can export Gmail as MBOX:
 https://support.google.com/accounts/answer/3024190
 ```
 
-Keep a Takeout archive for preservation if you care about long-term custody. Nornir's current implemented Gmail importer is API-first, so Takeout MBOX import is future work unless a dedicated importer is added.
+Keep a Takeout archive for preservation if you care about long-term custody. Norner's current implemented Gmail importer is API-first, so Takeout MBOX import is future work unless a dedicated importer is added.
 
 ## Revoking Access
 
-You can revoke Nornir's OAuth access in your Google Account security settings.
+You can revoke Norner's OAuth access in your Google Account security settings.
 
 Locally, delete:
 

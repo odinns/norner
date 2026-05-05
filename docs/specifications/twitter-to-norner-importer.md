@@ -1,4 +1,4 @@
-# Twitter To Nornir Importer
+# Twitter To Norner Importer
 
 ## Goal
 

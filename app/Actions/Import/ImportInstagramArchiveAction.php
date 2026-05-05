@@ -12,7 +12,7 @@ use App\Data\Intake\ImporterDispatchData;
 use App\Data\Shared\WriteProvenanceLinkData;
 use App\Models\InstagramPost;
 use App\Models\Run;
-use App\Services\Nornir\ProvenanceWriter;
+use App\Services\Norner\ProvenanceWriter;
 use Illuminate\Support\Facades\File;
 use InvalidArgumentException;
 

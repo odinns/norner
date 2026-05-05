@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 130" role="img" aria-labelledby="title desc">
-  <title id="title">Nornir logo</title>
-  <desc id="desc">Three evidence threads converging beside the Nornir wordmark.</desc>
+  <title id="title">Norner logo</title>
+  <desc id="desc">Three evidence threads converging beside the Norner wordmark.</desc>
   <defs>
     <style>
       .grid { stroke: #d8cbb7; stroke-width: 1.4; }
@@ -25,6 +25,6 @@
     <circle class="node" cx="118" cy="88" r="6"/>
   </g>
   <g transform="translate(160 20)">
-    <text class="text" x="0" y="80">Nornir</text>
+    <text class="text" x="0" y="80">Norner</text>
   </g>
 </svg>

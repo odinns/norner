@@ -13,7 +13,7 @@ use App\Data\Shared\WriteProvenanceLinkData;
 use App\Models\AppleHealthRecord;
 use App\Models\AppleHealthWorkout;
 use App\Models\Run;
-use App\Services\Nornir\ProvenanceWriter;
+use App\Services\Norner\ProvenanceWriter;
 use DateTimeImmutable;
 use DateTimeZone;
 use Illuminate\Support\Facades\DB;

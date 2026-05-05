@@ -1,19 +1,19 @@
 ---
 name: huginn-wiki-runtime
-description: Use when running Nornir's LLM-WIKI-style agent memory work: source summaries, concepts, decisions, self/persona/voice pages, Q&A outputs, annotations, and wiki health checks from bounded evidence.
+description: Use when running Norner's LLM-WIKI-style agent memory work: source summaries, concepts, decisions, self/persona/voice pages, Q&A outputs, annotations, and wiki health checks from bounded evidence.
 ---
 
 # Huginn Wiki Runtime
 
 Huginn is an agent work mode for runtime memory.
 
-It adapts the original LLM-WIKI pattern: give the agent a durable, structured knowledge surface instead of pretending chat context is memory. In Nornir, Huginn works from bounded evidence and calibrated wiki output, then writes concise pages that can be challenged later.
+It adapts the original LLM-WIKI pattern: give the agent a durable, structured knowledge surface instead of pretending chat context is memory. In Norner, Huginn works from bounded evidence and calibrated wiki output, then writes concise pages that can be challenged later.
 
 Use it when the task asks for source summaries, concepts, decisions, self/persona/voice synthesis, supported Q&A, annotation handling, or wiki health checks.
 
 ## Source Access Rules
 
-- Read only the named Nornir evidence, wiki pages, handoffs, source summaries, or specific files.
+- Read only the named Norner evidence, wiki pages, handoffs, source summaries, or specific files.
 - Never process entire raw directories implicitly.
 - If a request could expand beyond about 20 files, stop and ask for scope.
 - Prefer `wiki/sources/`, evidence bundles, source handoffs, and calibrated annotations over raw dumps.

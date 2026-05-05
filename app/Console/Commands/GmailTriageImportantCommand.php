@@ -33,7 +33,7 @@ class GmailTriageImportantCommand extends Command
         $credentialsPath = config('gmail_triage.credentials_path');
 
         if (! is_string($credentialsPath) || trim($credentialsPath) === '') {
-            $this->error('Set NORNIR_GMAIL_CREDENTIALS to the Gmail credentials JSON path before running gmail:triage-important.');
+            $this->error('Set NORNER_GMAIL_CREDENTIALS to the Gmail credentials JSON path before running gmail:triage-important.');
 
             return self::FAILURE;
         }

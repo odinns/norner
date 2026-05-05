@@ -1,8 +1,8 @@
-# Media Collection To Nornir Importer
+# Media Collection To Norner Importer
 
 ## Goal
 
-Bridge photo and video records from the `monique` MySQL database into Nornir's canonical
+Bridge photo and video records from the `monique` MySQL database into Norner's canonical
 `media_files` table so they can support biographical timeline evidence without copying
 the files or re-scanning the filesystem.
 
@@ -103,7 +103,7 @@ One `ProvenanceWriter::link()` call per file with:
 ## Import rules
 
 - Read from `monique` via paginated DB query (order by `files.id`, page 500 at a time)
-- Write to Nornir `media_files` with `updateOrInsert` on `source_file_id`
+- Write to Norner `media_files` with `updateOrInsert` on `source_file_id`
 - Report progress per page: `files_imported`, `files_reobserved`
 
 ## Forbidden behavior

@@ -1,6 +1,6 @@
 # Source Archives
 
-This guide explains how to obtain source material for Nornir.
+This guide explains how to obtain source material for Norner.
 
 Provider settings move. The links below were checked on 2026-04-25, but account menus are not sacred texts. If a label moved, search the provider settings for "download your data", "export your information", or "privacy request".
 
@@ -180,7 +180,7 @@ php artisan import:chatgpt data/sources/chatgpt --glob="*/conversations*.json"
 
 ## Gmail
 
-Nornir's implemented Gmail path uses the Gmail API, not Google Takeout MBOX.
+Norner's implemented Gmail path uses the Gmail API, not Google Takeout MBOX.
 
 Use [docs/gmail-access.md](gmail-access.md) for the OAuth setup.
 
@@ -188,7 +188,7 @@ Google Takeout is still useful for preservation:
 
 - https://support.google.com/accounts/answer/3024190
 
-Takeout exports Gmail as MBOX. That is a good independent backup, but MBOX import is not the current first-class Nornir path.
+Takeout exports Gmail as MBOX. That is a good independent backup, but MBOX import is not the current first-class Norner path.
 
 ## Apple Messages
 
@@ -237,7 +237,7 @@ php artisan import:apple-health data/sources/apple-health/export.xml
 
 Wayback is useful when a public site, portfolio, project page, blog, or company page is part of the biography trail.
 
-Nornir uses a bounded host/prefix/exact URL query. Keep it narrow.
+Norner uses a bounded host/prefix/exact URL query. Keep it narrow.
 
 Dry-run first:
 
@@ -258,8 +258,8 @@ php artisan import:wayback example.com --match=host --from=20040101 --to=2020123
 For public users, treat this importer as a pattern:
 
 - external database remains canonical
-- Nornir reads it through a bounded read-only bridge
-- Nornir stores photo/video metadata and references, not binary copies
+- Norner reads it through a bounded read-only bridge
+- Norner stores photo/video metadata and references, not binary copies
 
 Import when you have the private companion database:
 
@@ -274,7 +274,7 @@ php artisan import:media-collection /path/to/monique/.env --volume=LIMA-2 --path
 For public users, treat it as another external-database bridge:
 
 - preserve the external canonical database boundary
-- import Nornir-owned derived/helper state
+- import Norner-owned derived/helper state
 - keep area include/exclude scopes explicit
 
 Import when you have the private companion database:

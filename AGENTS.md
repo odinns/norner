@@ -2,7 +2,7 @@
 
 ## Project Structure & Module Organization
 
-This repository holds the Laravel implementation and specs for Nornir. Start with [docs/nornir-spec.md](/Users/odinn/Projects/odinns/nornir/docs/nornir-spec.md), then read [docs/specifications/README.md](/Users/odinn/Projects/odinns/nornir/docs/specifications/README.md). Detailed backend contracts live in `docs/specifications/`, including subsystem specs like `muninn-biography-pipeline.md` and source importer specs such as `chatgpt-to-nornir-importer.md`.
+This repository holds the Laravel implementation and specs for Norner. Start with [docs/norner-spec.md](/Users/odinn/Projects/odinns/norner/docs/norner-spec.md), then read [docs/specifications/README.md](/Users/odinn/Projects/odinns/norner/docs/specifications/README.md). Detailed backend contracts live in `docs/specifications/`, including subsystem specs like `muninn-biography-pipeline.md` and source importer specs such as `chatgpt-to-norner-importer.md`.
 
 Application code MUST follow Laravel conventions: `app/`, `config/`, `database/`, `resources/`, `routes/`, and `tests/`. Generated and source data must stay out of git: `data/` and `wiki/` are ignored. Use `data/sources/` for local non-versioned source material, from single files like CVs and personality tests to larger dumps such as a Tantraviking site snapshot.
 
@@ -66,7 +66,7 @@ Direct `DB::` usage is exceptional, not normal.
 Treat this repo's local Laravel app as production-dangerous by default.
 
 - If `.env` says `APP_ENV=production`, believe it. That is a hard stop for any mutating Laravel or database command unless the user explicitly asks for that exact production mutation.
-- If `.env` points at `DB_DATABASE=nornir`, treat that database as production data even if it is running locally in DBngin.
+- If `.env` points at `DB_DATABASE=norner`, treat that database as production data even if it is running locally in DBngin.
 - Never run ad-hoc Laravel bootstrap commands in this repo through `php -r`, `artisan tinker`, or any other path that loads `bootstrap/app.php` outside the test runner when the default environment is `production`.
 - Never run `php artisan migrate`, `migrate:fresh`, `migrate:refresh`, `db:wipe`, seeders, or any equivalent schema/data mutation against the default app environment in this repo unless the user explicitly requests that production-local mutation by name.
 - Never use manual `Artisan::call(...)` from `php -r` for debugging in this repo. That path bypasses the protection of `phpunit.xml` and will use `.env`.
@@ -80,9 +80,9 @@ Push back on requests that conflict with the specs, blur important boundaries, o
 
 ## Task Management
 
-Use Runes as the active backlog for Nornir. Load the external skill at `/Users/odinn/Projects/runes/SKILL.md` for task capture, task updates, attachments, and project bootstrap, and treat that skill as the source of truth for writing into the Runes repo.
+Use Runes as the active backlog for Norner. Load the external skill at `/Users/odinn/Projects/runes/SKILL.md` for task capture, task updates, attachments, and project bootstrap, and treat that skill as the source of truth for writing into the Runes repo.
 
-The canonical project backlog lives in `/Users/odinn/Projects/runes/nornir/`. Legacy private planning history belongs outside the public repo under ignored local storage, not in `docs/`.
+The canonical project backlog lives in `/Users/odinn/Projects/runes/norner/`. Legacy private planning history belongs outside the public repo under ignored local storage, not in `docs/`.
 
 ## Execution workflow
 

@@ -35,7 +35,7 @@ Primary inputs are ChatGPT export archives or approved API-backed export equival
 - treat the export as immutable
 - do not assume all assets resolve locally
 - direct read access from external local roots is allowed
-- do not copy the export into Nornir-managed storage unless a separate review or portability need justifies it
+- do not copy the export into Norner-managed storage unless a separate review or portability need justifies it
 
 ## Parser notes
 

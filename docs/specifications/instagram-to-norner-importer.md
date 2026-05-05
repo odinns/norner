@@ -1,4 +1,4 @@
-# Instagram To Nornir Importer
+# Instagram To Norner Importer
 
 ## Goal
 

@@ -97,16 +97,16 @@ Working rule:
 
 ## External collections
 
-Large photo, video, PDF, and document collections remain outside Nornir-managed storage.
+Large photo, video, PDF, and document collections remain outside Norner-managed storage.
 
-Nornir stores:
+Norner stores:
 
 - references
 - folder structure
 - metadata
 - provenance
 
-Nornir does not store:
+Norner does not store:
 
 - copied binaries
 - silent mirrors of external folders

@@ -1,4 +1,4 @@
-# Gmail To Nornir Importer
+# Gmail To Norner Importer
 
 ## Goal
 

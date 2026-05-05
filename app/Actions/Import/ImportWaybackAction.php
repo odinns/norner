@@ -12,7 +12,7 @@ use App\Data\Intake\ImporterDispatchData;
 use App\Data\Shared\WriteProvenanceLinkData;
 use App\Models\Run;
 use App\Models\WaybackCapture;
-use App\Services\Nornir\ProvenanceWriter;
+use App\Services\Norner\ProvenanceWriter;
 use App\Services\Wayback\WaybackCaptureClassifier;
 use App\Services\Wayback\WaybackClient;
 use App\Services\Wayback\WaybackMirrorDownloader;

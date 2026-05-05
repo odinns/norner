@@ -11,8 +11,8 @@ const requiredFiles = [
   'index.html',
   'assets/site.css',
   'assets/site.js',
-  'assets/brand/nornir-mark.svg',
-  'assets/brand/nornir-logo.svg',
+  'assets/brand/norner-mark.svg',
+  'assets/brand/norner-logo.svg',
   'assets/brand/favicon.svg',
 ];
 
@@ -32,9 +32,9 @@ const run = async () => {
   const huginnSkill = await readFile(join(skillsDir, 'huginn-wiki-runtime', 'SKILL.md'), 'utf8');
   const mimirSkill = await readFile(join(skillsDir, 'mimir-site-publisher', 'SKILL.md'), 'utf8');
 
-  assert(html.includes('href="/nornir/assets/site.css"'), 'CSS uses the GitHub Pages base path.');
-  assert(html.includes('src="/nornir/assets/site.js"'), 'JS uses the GitHub Pages base path.');
-  assert(html.includes('href="/nornir/assets/brand/favicon.svg"'), 'Favicon uses the GitHub Pages base path.');
+  assert(html.includes('href="/norner/assets/site.css"'), 'CSS uses the GitHub Pages base path.');
+  assert(html.includes('src="/norner/assets/site.js"'), 'JS uses the GitHub Pages base path.');
+  assert(html.includes('href="/norner/assets/brand/favicon.svg"'), 'Favicon uses the GitHub Pages base path.');
   assert(html.includes('href="#sources"') && html.includes('id="sources"'), 'Navigation anchor for sources exists.');
   assert(html.includes('href="#uses"') && html.includes('id="uses"'), 'Navigation anchor for uses exists.');
   assert(html.includes('href="#audience"') && html.includes('id="audience"'), 'Navigation anchor for audience exists.');
@@ -47,12 +47,12 @@ const run = async () => {
   assert(html.includes('href="#evidence"') && html.includes('id="evidence"'), 'Navigation anchor for evidence exists.');
   assert(html.includes('href="#proof"') && html.includes('id="proof"'), 'Navigation anchor for proof exists.');
   assert(html.includes('href="#boundaries"') && html.includes('id="boundaries"'), 'Navigation anchor for boundaries exists.');
-  assert(html.includes('https://github.com/odinns/nornir'), 'External links point to the GitHub repo.');
+  assert(html.includes('https://github.com/odinns/norner'), 'External links point to the GitHub repo.');
   assert(html.includes('php artisan import:gmail'), 'Gmail import command specimen is present.');
-  assert(html.includes('evidence-first memory system'), 'Nornir positioning copy is present.');
+  assert(html.includes('evidence-first memory system'), 'Norner positioning copy is present.');
   assert(html.includes('What this is for.'), 'Use cases section copy is present.');
   assert(html.includes('Who this is for.'), 'Audience section copy is present.');
-  assert(html.includes('Nornir is not for normal consumer clicking.'), 'Audience section excludes generic consumer users.');
+  assert(html.includes('Norner is not for normal consumer clicking.'), 'Audience section excludes generic consumer users.');
   assert(html.includes('request their archives, backups, exports, and API access'), 'Audience section names archive access work.');
   assert(html.includes('family, friends, partners, and spouses'), 'Audience section includes technically assisted close relationships.');
   assert(html.includes('LLM-WIKI'), 'LLM-WIKI inspiration is present.');
@@ -61,8 +61,8 @@ const run = async () => {
   assert(html.includes('Huginn - agent skill'), 'Huginn layer is marked as an agent skill.');
   assert(html.includes('Mimir - agent skill'), 'Mimir layer is marked as an agent skill.');
   assert(!html.includes('planned / agent-led'), 'No agent skill is still labelled planned.');
-  assert(html.includes('Muninn reads bounded Nornir evidence and turns it into biography-facing structure.'), 'Muninn detail section is present.');
-  assert(html.includes('Huginn adapts the LLM-WIKI runtime pattern for Nornir.'), 'Huginn detail section is present.');
+  assert(html.includes('Muninn reads bounded Norner evidence and turns it into biography-facing structure.'), 'Muninn detail section is present.');
+  assert(html.includes('Huginn adapts the LLM-WIKI runtime pattern for Norner.'), 'Huginn detail section is present.');
   assert(html.includes('Mimir turns supported outputs into static presentation layers.'), 'Mimir detail section is present.');
   assert(html.includes('unsupported story smoothing'), 'Muninn guardrail copy is present.');
   assert(html.includes('generic trait sludge'), 'Huginn guardrail copy is present.');
@@ -80,7 +80,7 @@ const run = async () => {
   assert(!html.includes('{{'), 'Generated HTML has no leftover template tokens.');
   assert(!html.includes('Gjallr') && !html.includes('/gjallr/'), 'Gjallr copy and paths are gone.');
   assert(muninnSkill.includes('name: muninn-biography'), 'Muninn skill has a valid name.');
-  assert(muninnSkill.includes('description:') && muninnSkill.includes('bounded Nornir evidence'), 'Muninn skill has concrete trigger language.');
+  assert(muninnSkill.includes('description:') && muninnSkill.includes('bounded Norner evidence'), 'Muninn skill has concrete trigger language.');
   assert(muninnSkill.includes('Source Access Rules'), 'Muninn skill defines source access rules.');
   assert(muninnSkill.includes('Forbidden Behavior'), 'Muninn skill defines forbidden behavior.');
   assert(muninnSkill.includes('Output Expectations'), 'Muninn skill defines output expectations.');

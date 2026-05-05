@@ -1,6 +1,6 @@
 ---
 name: mimir-site-publisher
-description: Use when agents need to create template-driven static presentation layers, sites, or views from Muninn and Huginn outputs while keeping Nornir source truth separate from presentation.
+description: Use when agents need to create template-driven static presentation layers, sites, or views from Muninn and Huginn outputs while keeping Norner source truth separate from presentation.
 ---
 
 # Mimir Site Publisher
@@ -9,11 +9,11 @@ Mimir is an agent work mode for publishing.
 
 It turns Muninn and Huginn outputs into static presentation layers from templates: sites, timelines, review pages, source exhibits, arc views, and small public or private decks. It is downstream of evidence. It is not the place where claims become true.
 
-Use it when the task asks to publish, render, generate, or refresh a static view from Nornir outputs.
+Use it when the task asks to publish, render, generate, or refresh a static view from Norner outputs.
 
 ## Source Access Rules
 
-- Read only the named Muninn/Huginn outputs, Nornir handoffs, templates, config files, and assets needed for the requested presentation.
+- Read only the named Muninn/Huginn outputs, Norner handoffs, templates, config files, and assets needed for the requested presentation.
 - Do not read raw archives unless the user names a specific file and explains why presentation needs it.
 - Treat templates as the design contract. Extend them narrowly.
 - Keep generated presentation files separate from source truth.
@@ -40,7 +40,7 @@ Mimir may produce:
 - presentation-ready summaries
 - build/check updates for generated views
 
-Every output should make the boundary clear: source evidence lives in Nornir, biography work comes from Muninn, runtime memory comes from Huginn, and Mimir publishes the view.
+Every output should make the boundary clear: source evidence lives in Norner, biography work comes from Muninn, runtime memory comes from Huginn, and Mimir publishes the view.
 
 ## Forbidden Behavior
 

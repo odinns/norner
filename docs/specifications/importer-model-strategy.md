@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Define the shared Laravel model rules for Nornir importer tables so new importer model work stays boring, consistent, and source-honest.
+Define the shared Laravel model rules for Norner importer tables so new importer model work stays boring, consistent, and source-honest.
 
 ## Responsibilities
 
@@ -20,7 +20,7 @@ Define the shared Laravel model rules for Nornir importer tables so new importer
 
 ## Outputs
 
-- one Eloquent model per Nornir-owned importer table worth querying or relating to
+- one Eloquent model per Norner-owned importer table worth querying or relating to
 - explicit exceptions for external canonical boundaries and bridge tables
 - a stable contract for future importer model tasks
 
@@ -31,14 +31,14 @@ Importer model strategy follows storage truth, not aesthetics:
 - source-prefixed canonical tables stay source-prefixed in MySQL
 - derived tables stay visibly derived in both table and model naming
 - shared operational tables like `runs` and `provenance_links` do not become importer models
-- external canonical systems keep their own truth boundary; Nornir models represent Nornir-owned bridge or derived tables, not mirrored fantasy copies
+- external canonical systems keep their own truth boundary; Norner models represent Norner-owned bridge or derived tables, not mirrored fantasy copies
 
 Evidence from current specs:
 
 - ChatGPT uses separate archive, conversation, node, message, message-part, and asset tables because graph edges matter
 - Gmail uses separate account, thread, message, label, and attachment tables because ids and joins matter
 - media collection uses one bridge table, `media_files`, because source truth already lives in `monique`
-- FidoNet keeps external canonical truth outside Nornir and limits Nornir tables to derived or integration state
+- FidoNet keeps external canonical truth outside Norner and limits Norner tables to derived or integration state
 
 ## Processing rules
 
@@ -54,7 +54,7 @@ Evidence from current specs:
 
 - Set `$table` explicitly on importer models. Do not rely on Laravel pluralization for prefixed table names
 - Use the default primary key contract unless the table spec says otherwise: integer or bigint `id`, incrementing
-- Keep importer models on the default Nornir connection unless the table is explicitly an external canonical boundary, in which case use a clearly separate external model or query path
+- Keep importer models on the default Norner connection unless the table is explicitly an external canonical boundary, in which case use a clearly separate external model or query path
 
 ### Relationships
 
@@ -78,7 +78,7 @@ Evidence from current specs:
 
 ### Timestamp handling
 
-- Nornir-owned tables with `created_at` and `updated_at` use normal Eloquent timestamps
+- Norner-owned tables with `created_at` and `updated_at` use normal Eloquent timestamps
 - Source-observed times never piggyback on `created_at` or `updated_at`; they get explicit columns like `sent_at`, `recorded_at`, `fs_created_at`, or `source_created_at`
 - Canonical importer datetime columns represent UTC instants, matching `importer-framework.md` and `mysql-storage-contract.md`
 - When source precision is partial, preserve that honestly. Example: `event_date` stays a date, not fake midnight timestamp

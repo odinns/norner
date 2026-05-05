@@ -1,4 +1,4 @@
-# Facebook To Nornir Importer
+# Facebook To Norner Importer
 
 ## Goal
 

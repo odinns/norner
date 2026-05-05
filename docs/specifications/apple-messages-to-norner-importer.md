@@ -1,4 +1,4 @@
-# Apple Messages To Nornir Importer
+# Apple Messages To Norner Importer
 
 ## Goal
 

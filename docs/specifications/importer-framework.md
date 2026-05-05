@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Define how source-specific importers plug into Nornir without collapsing into one mega-command.
+Define how source-specific importers plug into Norner without collapsing into one mega-command.
 
 ## Responsibilities
 

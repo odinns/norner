@@ -1,17 +1,17 @@
 # Security
 
-Nornir handles personal archives, correspondence, health data, photos, account exports, and OAuth tokens. Treat every local checkout as sensitive.
+Norner handles personal archives, correspondence, health data, photos, account exports, and OAuth tokens. Treat every local checkout as sensitive.
 
 ## Supported Use
 
-Use Nornir for:
+Use Norner for:
 
 - your own archives
 - archives you have explicit permission to process
 - public material fetched through bounded, respectful access
 - local research where raw data remains under your control
 
-Do not use Nornir to bypass access controls, scrape private accounts, or process someone else's private archive without consent.
+Do not use Norner to bypass access controls, scrape private accounts, or process someone else's private archive without consent.
 
 ## Secrets And Private Data
 
@@ -49,7 +49,7 @@ Useful report details:
 
 ## Data Boundary Principle
 
-Nornir should fail closed around source boundaries:
+Norner should fail closed around source boundaries:
 
 - local archive importers must stay inside accepted roots
 - API importers must record query/scope

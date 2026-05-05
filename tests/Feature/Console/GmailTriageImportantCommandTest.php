@@ -76,7 +76,7 @@ it('fails clearly when the Gmail credentials path is missing', function (): void
         '--window' => 'last 7 days',
         '--json' => true,
     ])
-        ->expectsOutputToContain('Set NORNIR_GMAIL_CREDENTIALS')
+        ->expectsOutputToContain('Set NORNER_GMAIL_CREDENTIALS')
         ->assertFailed();
 });
 

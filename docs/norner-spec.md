@@ -1,10 +1,10 @@
-# Nornir System Spec
+# Norner System Spec
 
-Nornir is a local Laravel application for turning personal archives into an evidence store.
+Norner is a local Laravel application for turning personal archives into an evidence store.
 
 The job is simple: stop treating life exports as one-off piles of JSON, CSV, mailboxes, screenshots, and old databases. Import them once, preserve provenance, then let later biography and judgment work operate on bounded evidence instead of rummaging through raw archives every time.
 
-Nornir supports:
+Norner supports:
 
 - bounded intake of private and public source material
 - source-specific import into canonical MySQL tables
@@ -15,7 +15,7 @@ Nornir supports:
 - evidence-backed decision and judgment capture
 - template-driven presentation publishing through Mimir
 
-Nornir is not a wiki. `wiki/` is generated output. The system of record is the database plus the original source archives and external references.
+Norner is not a wiki. `wiki/` is generated output. The system of record is the database plus the original source archives and external references.
 
 ## Current Implementation
 
@@ -44,7 +44,7 @@ Still rough or intentionally deferred:
 
 ## Core Concepts
 
-### Nornir
+### Norner
 
 The application itself.
 
@@ -115,7 +115,7 @@ The handoff is not source data. It is the label that lets later biography toolin
 
 ### Agent Work Modes
 
-Muninn, Huginn, and Mimir are repo-local agent skills and work modes. They are not Laravel subsystems that get to own truth. They read bounded Nornir evidence, write reviewable outputs, and keep source support visible.
+Muninn, Huginn, and Mimir are repo-local agent skills and work modes. They are not Laravel subsystems that get to own truth. They read bounded Norner evidence, write reviewable outputs, and keep source support visible.
 
 ### Muninn
 
@@ -329,7 +329,7 @@ Current important areas:
 - `app/Models/`
 - `app/Search/`
 - `app/Services/Gmail/`
-- `app/Services/Nornir/`
+- `app/Services/Norner/`
 - `app/Services/Wayback/`
 - `database/migrations/`
 - `tests/Feature/`

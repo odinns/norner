@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Define how Nornir gets built without relying on vibes and last-minute bravery.
+Define how Norner gets built without relying on vibes and last-minute bravery.
 
 ## Default test stack
 

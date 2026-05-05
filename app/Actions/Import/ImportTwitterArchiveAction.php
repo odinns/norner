@@ -17,7 +17,7 @@ use App\Models\TwitterNoteTweet;
 use App\Models\TwitterProfileSnapshot;
 use App\Models\TwitterScreenNameChange;
 use App\Models\TwitterTweet;
-use App\Services\Nornir\ProvenanceWriter;
+use App\Services\Norner\ProvenanceWriter;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;

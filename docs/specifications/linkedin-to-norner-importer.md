@@ -1,4 +1,4 @@
-# LinkedIn To Nornir Importer
+# LinkedIn To Norner Importer
 
 ## Goal
 

@@ -6,9 +6,9 @@ use App\Data\Shared\RecordArtifactData;
 use App\Data\Shared\StartRunData;
 use App\Data\Shared\WriteProvenanceLinkData;
 use App\Models\Run;
-use App\Services\Nornir\ArtifactRecorder;
-use App\Services\Nornir\ProvenanceWriter;
-use App\Services\Nornir\RunRecorder;
+use App\Services\Norner\ArtifactRecorder;
+use App\Services\Norner\ProvenanceWriter;
+use App\Services\Norner\RunRecorder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
 

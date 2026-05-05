@@ -16,7 +16,7 @@ use App\Models\ChatGptMessage;
 use App\Models\ChatGptMessagePart;
 use App\Models\ChatGptNode;
 use App\Models\Run;
-use App\Services\Nornir\ProvenanceWriter;
+use App\Services\Norner\ProvenanceWriter;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;

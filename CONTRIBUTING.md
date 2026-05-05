@@ -1,13 +1,13 @@
 # Contributing
 
-Nornir is built around private archives and traceable evidence. That means the code can be public, but the habits need to be a little stricter than usual.
+Norner is built around private archives and traceable evidence. That means the code can be public, but the habits need to be a little stricter than usual.
 
 ## Before You Start
 
 Read these first:
 
 - [README.md](README.md)
-- [docs/nornir-spec.md](docs/nornir-spec.md)
+- [docs/norner-spec.md](docs/norner-spec.md)
 - [docs/specifications/README.md](docs/specifications/README.md)
 - [docs/handoff-explainer.md](docs/handoff-explainer.md)
 
@@ -29,7 +29,7 @@ php artisan key:generate
 php artisan migrate
 ```
 
-Use a local MySQL database. Do not point Nornir at a database you are not willing to mutate.
+Use a local MySQL database. Do not point Norner at a database you are not willing to mutate.
 
 ## Safety Rules
 

@@ -7,7 +7,7 @@ namespace App\Actions\Import\Support;
 use App\Data\Intake\ImporterDispatchData;
 use App\Data\Shared\StartRunData;
 use App\Models\Run;
-use App\Services\Nornir\RunRecorder;
+use App\Services\Norner\RunRecorder;
 use Throwable;
 
 class ImportRunExecutor

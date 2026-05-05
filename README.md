@@ -1,6 +1,6 @@
-# Nornir
+# Norner
 
-Nornir is a Laravel application for importing personal archives into a local, queryable evidence store.
+Norner is a Laravel application for importing personal archives into a local, queryable evidence store.
 
 It is built for biography work: reconstructing timelines, correspondence, relationships, projects, habits, places, photos, public writing, and the awkward little details that disappear when your life is scattered across export zips and old databases.
 
@@ -8,7 +8,7 @@ This is not a hosted service. It is local-first research software. Your archives
 
 ## Current State
 
-Nornir already has a working backend slice:
+Norner already has a working backend slice:
 
 - Laravel 13 app on PHP 8.4
 - MySQL-backed canonical tables for imported sources
@@ -43,7 +43,7 @@ Monique/media-collection and FidoNet support are real in this codebase, but they
 
 ## What You Can Do With It Today
 
-Nornir is already useful for private evidence work:
+Norner is already useful for private evidence work:
 
 - Import archives into source-specific canonical tables instead of rummaging through raw JSON and CSV every time.
 - Rerun imports without treating later thinner exports as deletion events.
@@ -135,7 +135,7 @@ php artisan gmail:auth data/sources/gmail/credentials.json
 php artisan import:gmail data/sources/gmail/credentials.json --query="from:someone@example.com OR to:someone@example.com"
 php artisan gmail:backfill-body-plain
 php artisan evidence:gmail-important --run-id=123
-NORNIR_GMAIL_CREDENTIALS=data/sources/gmail/credentials.json php artisan gmail:triage-important --window="last 14 days"
+NORNER_GMAIL_CREDENTIALS=data/sources/gmail/credentials.json php artisan gmail:triage-important --window="last 14 days"
 ```
 
 Wayback imports are bounded by host, prefix, or exact URL:
@@ -161,7 +161,7 @@ Short version:
 
 ## Documentation Map
 
-- [docs/nornir-spec.md](docs/nornir-spec.md): system-level architecture.
+- [docs/norner-spec.md](docs/norner-spec.md): system-level architecture.
 - [docs/specifications/README.md](docs/specifications/README.md): implementation specs and read order.
 - [docs/source-archives.md](docs/source-archives.md): how to obtain source archives.
 - [docs/gmail-access.md](docs/gmail-access.md): Gmail OAuth setup and import flow.
@@ -177,7 +177,7 @@ This repo is designed around intensely private data. Before making it public:
 - keep private working notes under ignored `data/reviews/operator-notes/`, not under tracked `docs/`
 - treat local MySQL data as sensitive, even when the app environment says `local`
 
-Nornir is a tool for your own data and archives you have the right to process. Do not use it to scrape, bypass access controls, or import other people's private archives without consent. That way lies both legal trouble and bad taste.
+Norner is a tool for your own data and archives you have the right to process. Do not use it to scrape, bypass access controls, or import other people's private archives without consent. That way lies both legal trouble and bad taste.
 
 ## License
 

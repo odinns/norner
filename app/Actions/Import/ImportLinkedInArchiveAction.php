@@ -29,7 +29,7 @@ use App\Models\LinkedinRichMedia;
 use App\Models\LinkedinShare;
 use App\Models\LinkedinSkill;
 use App\Models\Run;
-use App\Services\Nornir\ProvenanceWriter;
+use App\Services\Norner\ProvenanceWriter;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;

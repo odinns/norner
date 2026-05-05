@@ -8,4 +8,4 @@ First public release.
 - Preserve intake records, import runs, artifacts, observations, and provenance links.
 - Support working importers for ChatGPT, Facebook, X/Twitter, LinkedIn, Instagram, Gmail, Apple Messages, Apple Health, Wayback, media collections, and FidoNet.
 - Build bounded source handoffs, Gmail evidence bundles, and search documents for review work.
-- Publish the project site at `https://odinns.github.io/nornir/`.
+- Publish the project site at `https://odinns.github.io/norner/`.

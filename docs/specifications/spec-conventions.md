@@ -1,4 +1,4 @@
-# Nornir Spec Conventions
+# Norner Spec Conventions
 
 ## Purpose
 
@@ -28,7 +28,7 @@ Subsystems get one detailed spec each.
 Use these filenames:
 
 - `<source>-source-navigation.md`
-- `<source>-to-nornir-importer.md`
+- `<source>-to-norner-importer.md`
 
 Subsystem filenames should be literal, not clever.
 

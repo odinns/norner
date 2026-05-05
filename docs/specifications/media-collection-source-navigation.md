@@ -4,7 +4,7 @@
 
 The media collection is a set of photo and video archives spread across multiple external
 drives. It has already been indexed by the `mostly-unique` tool into a MySQL database
-called `monique`. Nornir reads from that database — it does not walk the filesystem. That companion project is not public yet.
+called `monique`. Norner reads from that database — it does not walk the filesystem. That companion project is not public yet.
 
 ## Canonical source
 
@@ -76,7 +76,7 @@ Sidecars are not imported. Filter on `normalized_file_type IN ('image', 'video')
 
 - Read-only connection to `monique`
 - No filesystem traversal
-- No binary copying into Nornir storage
+- No binary copying into Norner storage
 
 ## File basename signal
 
@@ -96,7 +96,7 @@ not biographical and should be excluded. Filter on `basename NOT LIKE '._%'`.
 
 ## Bottom line
 
-Nornir bridges rows from `monique` into its own canonical `media_files` table, scoped
+Norner bridges rows from `monique` into its own canonical `media_files` table, scoped
 to Pictures directories. Files stay on external drives. The event directory name is the
 primary date and event evidence; some file basenames add secondary signal. Dates are
 approximate — never ground truth.

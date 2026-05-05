@@ -1,8 +1,8 @@
-# FidoNet To Nornir Importer
+# FidoNet To Norner Importer
 
 ## Goal
 
-Integrate canonical FidoNet message data into Nornir with derived cleanup and threading support.
+Integrate canonical FidoNet message data into Norner with derived cleanup and threading support.
 
 ## Canonical source
 
@@ -23,7 +23,7 @@ Existing GoldED/FidoNet database. This companion source is not public yet.
 ## MySQL storage model
 
 - preserve the external canonical boundary
-- use `fidonet_*` tables for Nornir-owned derived or integration state
+- use `fidonet_*` tables for Norner-owned derived or integration state
 
 ## Data model
 

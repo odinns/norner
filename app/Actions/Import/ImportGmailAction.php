@@ -17,7 +17,7 @@ use App\Models\Run;
 use App\Services\Gmail\GmailApiClientInterface;
 use App\Services\Gmail\GmailClientFactory;
 use App\Services\Gmail\GmailHtmlBodyTextExtractor;
-use App\Services\Nornir\ProvenanceWriter;
+use App\Services\Norner\ProvenanceWriter;
 use Carbon\CarbonImmutable;
 use InvalidArgumentException;
 use Throwable;

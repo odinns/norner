@@ -15,7 +15,7 @@ use App\Models\AppleMessagesConversation;
 use App\Models\AppleMessagesMessage;
 use App\Models\AppleMessagesParticipant;
 use App\Models\Run;
-use App\Services\Nornir\ProvenanceWriter;
+use App\Services\Norner\ProvenanceWriter;
 use DateTimeImmutable;
 use DateTimeZone;
 use Illuminate\Support\Facades\DB;
