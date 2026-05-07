@@ -1,109 +1,5 @@
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-const drawThreadField = () => {
-  const canvas = document.querySelector('[data-thread-field]');
-
-  if (!(canvas instanceof HTMLCanvasElement)) {
-    return;
-  }
-
-  const context = canvas.getContext('2d');
-
-  if (context === null) {
-    return;
-  }
-
-  const colors = ['#276f86', '#7b4f19', '#b84a35'];
-  const shapes = ['square', 'triangle', 'round'];
-  const strandCount = 18;
-  const targetFrameDuration = 1000 / 24;
-  const strands = Array.from({ length: strandCount }, (_, strand) => ({
-    color: colors[strand % colors.length],
-    phase: Math.random() * Math.PI * 2,
-    shape: shapes[strand % shapes.length],
-    speed: 0.22 + Math.random() * 0.28,
-    strand,
-    weave: 16 + Math.random() * 28,
-    x: (strand + 0.5) / strandCount,
-    size: 1.8 + Math.random() * 1.8,
-  }));
-
-  let width = 0;
-  let height = 0;
-  let animationFrame = 0;
-  let lastDrawTime = 0;
-
-  const resize = () => {
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
-
-    width = window.innerWidth;
-    height = window.innerHeight;
-    canvas.width = Math.max(1, Math.floor(width * ratio));
-    canvas.height = Math.max(1, Math.floor(height * ratio));
-    context.setTransform(ratio, 0, 0, ratio, 0, 0);
-  };
-
-  const draw = (time) => {
-    animationFrame = window.requestAnimationFrame(draw);
-
-    if (document.hidden) {
-      return;
-    }
-
-    if (time - lastDrawTime < targetFrameDuration) {
-      return;
-    }
-
-    lastDrawTime = time;
-    context.clearRect(0, 0, width, height);
-
-    strands.forEach((strand) => {
-      const spacing = 18 + (strand.strand % 4) * 4;
-      const drift = (time * 0.018 * strand.speed) % spacing;
-
-      for (let y = -spacing + drift; y < height + spacing; y += spacing) {
-        const baseX = strand.x * width;
-        const threadOffset = Math.sin(y * 0.011 + time * 0.00032 + strand.phase) * strand.weave;
-        const braidOffset = Math.sin(time * 0.00026 + strand.strand * 0.7) * 18;
-        const x = baseX + threadOffset + braidOffset;
-        const fadeTop = Math.min(1, Math.max(0, y / 220));
-        const fadeBottom = Math.min(1, Math.max(0, (height - y) / 420));
-        const alpha = (0.16 + (strand.strand % 5) * 0.025) * fadeTop * fadeBottom;
-        const size = strand.size;
-
-        context.globalAlpha = alpha;
-        context.fillStyle = strand.color;
-
-        if (strand.shape === 'round') {
-          context.beginPath();
-          context.arc(x + size / 2, y + size / 2, size / 2, 0, Math.PI * 2);
-          context.fill();
-        } else if (strand.shape === 'triangle') {
-          context.beginPath();
-          context.moveTo(x + size / 2, y);
-          context.lineTo(x + size, y + size);
-          context.lineTo(x, y + size);
-          context.closePath();
-          context.fill();
-        } else {
-          context.fillRect(x, y, size, size);
-        }
-      }
-    });
-
-    context.globalAlpha = 1;
-  };
-
-  resize();
-  window.addEventListener('resize', resize, { passive: true });
-  animationFrame = window.requestAnimationFrame(draw);
-
-  return () => {
-    window.cancelAnimationFrame(animationFrame);
-    window.removeEventListener('resize', resize);
-  };
-};
-
 if (!prefersReducedMotion.matches) {
   const revealItems = document.querySelectorAll('[data-reveal]');
 
@@ -123,8 +19,6 @@ if (!prefersReducedMotion.matches) {
     item.style.setProperty('--reveal-delay', `${Math.min(index * 45, 220)}ms`);
     observer.observe(item);
   });
-
-  drawThreadField();
 } else {
   document.querySelectorAll('[data-reveal]').forEach((item) => {
     item.classList.add('is-visible');

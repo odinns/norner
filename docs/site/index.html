@@ -10,10 +10,9 @@
     <meta property="og:type" content="website">
     <meta name="theme-color" content="#f7f4ed">
     <link rel="icon" href="/norner/assets/brand/favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="/norner/assets/site.css">
+    <link rel="stylesheet" href="/norner/assets/site.css?v=20260507g">
   </head>
   <body>
-    <canvas class="thread-field" data-thread-field aria-hidden="true"></canvas>
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header" data-reveal>
   <a class="brand" href="/norner/" aria-label="Norner home">
@@ -24,7 +23,7 @@
 <a class="nav-link" href="#uses">Uses</a>
 <a class="nav-link" href="#audience">Audience</a>
 <a class="nav-link" href="#layers">Layers</a>
-<a class="nav-link" href="#muninn">Skills</a>
+<a class="nav-link" href="#skills">Skills</a>
 <a class="nav-link" href="#pipeline">Pipeline</a>
 <a class="nav-link" href="#evidence">Evidence</a>
 <a class="nav-link" href="#proof">Proof</a>
@@ -44,23 +43,9 @@
       <a class="button button-secondary" href="https://github.com/odinns/norner#readme">Read the README</a>
     </div>
   </div>
-  <div class="terminal-stack" aria-label="Norner command examples">
-    <div class="terminal">
-  <div class="terminal-title">Importer flow</div>
-  <pre><code>$ php artisan import:gmail
-$ php artisan import:chatgpt
-$ php artisan import:fidonet</code></pre>
-</div>
-<div class="terminal">
-  <div class="terminal-title">Evidence handoff flow</div>
-  <pre><code>$ php artisan handoff:gmail-source-pages
-$ php artisan gmail:triage-important
-$ php artisan search:rebuild</code></pre>
-</div>
-  </div>
 </section>
 
-      <section class="section-shell feature-section" id="sources" data-reveal>
+      <section class="section-shell feature-section feature-section-sources" id="sources" data-reveal>
   <div class="section-intro">
     <p class="kicker">Sources</p>
     <h2>Messy history goes in. Named records come out.</h2>
@@ -85,7 +70,7 @@ $ php artisan search:rebuild</code></pre>
     </article>
   </div>
 </section>
-<section class="section-shell feature-section" id="uses" data-reveal>
+<section class="section-shell feature-section feature-section-uses" id="uses" data-reveal>
   <div class="section-intro">
     <p class="kicker">Use cases</p>
     <h2>What this is for.</h2>
@@ -110,7 +95,7 @@ $ php artisan search:rebuild</code></pre>
     </article>
   </div>
 </section>
-<section class="section-shell feature-section" id="audience" data-reveal>
+<section class="section-shell feature-section feature-section-audience" id="audience" data-reveal>
   <div class="section-intro">
     <p class="kicker">Audience</p>
     <h2>Who this is for.</h2>
@@ -131,7 +116,7 @@ $ php artisan search:rebuild</code></pre>
     </article>
   </div>
 </section>
-<section class="section-shell feature-section" id="layers" data-reveal>
+<section class="section-shell feature-section feature-section-layers" id="layers" data-reveal>
   <div class="section-intro">
     <p class="kicker">System layers</p>
     <h2>The substrate is Laravel. The work modes are skills.</h2>
@@ -156,7 +141,7 @@ $ php artisan search:rebuild</code></pre>
     </article>
   </div>
 </section>
-<section class="section-shell feature-section" id="muninn" data-reveal>
+<section class="section-shell feature-section feature-section-muninn" id="muninn" data-reveal>
   <div class="section-intro">
     <p class="kicker">Muninn</p>
     <h2>Biography without the fan fiction.</h2>
@@ -177,7 +162,7 @@ $ php artisan search:rebuild</code></pre>
     </article>
   </div>
 </section>
-<section class="section-shell feature-section" id="huginn" data-reveal>
+<section class="section-shell feature-section feature-section-huginn" id="huginn" data-reveal>
   <div class="section-intro">
     <p class="kicker">Huginn</p>
     <h2>Runtime memory with receipts.</h2>
@@ -198,7 +183,7 @@ $ php artisan search:rebuild</code></pre>
     </article>
   </div>
 </section>
-<section class="section-shell feature-section" id="mimir" data-reveal>
+<section class="section-shell feature-section feature-section-mimir" id="mimir" data-reveal>
   <div class="section-intro">
     <p class="kicker">Mimir</p>
     <h2>Publishing is downstream.</h2>
@@ -219,7 +204,7 @@ $ php artisan search:rebuild</code></pre>
     </article>
   </div>
 </section>
-<section class="section-shell feature-section" id="evidence" data-reveal>
+<section class="section-shell feature-section feature-section-evidence" id="evidence" data-reveal>
   <div class="section-intro">
     <p class="kicker">Evidence</p>
     <h2>The claim is not enough.</h2>
@@ -240,7 +225,7 @@ $ php artisan search:rebuild</code></pre>
     </article>
   </div>
 </section>
-<section class="section-shell feature-section" id="proof" data-reveal>
+<section class="section-shell feature-section feature-section-proof" id="proof" data-reveal>
   <div class="section-intro">
     <p class="kicker">Proof</p>
     <h2>The receipts are public. The diary is not.</h2>
@@ -261,7 +246,7 @@ $ php artisan search:rebuild</code></pre>
     </article>
   </div>
 </section>
-<section class="section-shell feature-section" id="boundaries" data-reveal>
+<section class="section-shell feature-section feature-section-boundaries" id="boundaries" data-reveal>
   <div class="section-intro">
     <p class="kicker">Boundaries</p>
     <h2>Good fences. Fewer haunted conclusions.</h2>
@@ -290,42 +275,36 @@ $ php artisan search:rebuild</code></pre>
   </div>
   <ol class="pipeline-list">
     <li>
-  <span class="step-marker" aria-hidden="true"></span>
   <div>
     <h3>Record intake</h3>
     <p>Capture source labels, paths, importer choices, run metadata, and enough context to replay or explain the import.</p>
   </div>
 </li>
 <li>
-  <span class="step-marker" aria-hidden="true"></span>
   <div>
     <h3>Import records</h3>
     <p>Map each source into focused Laravel tables and models instead of flattening everything into vague blobs.</p>
   </div>
 </li>
 <li>
-  <span class="step-marker" aria-hidden="true"></span>
   <div>
     <h3>Preserve evidence</h3>
     <p>Keep attachments, media references, timestamps, participants, labels, URLs, and source-specific identifiers intact.</p>
   </div>
 </li>
 <li>
-  <span class="step-marker" aria-hidden="true"></span>
   <div>
     <h3>Observe carefully</h3>
     <p>Write derived observations as their own layer, with the source record still visible underneath.</p>
   </div>
 </li>
 <li>
-  <span class="step-marker" aria-hidden="true"></span>
   <div>
     <h3>Build handoffs</h3>
     <p>Produce bounded artifacts for source navigation, important evidence bundles, and biography candidate work.</p>
   </div>
 </li>
 <li>
-  <span class="step-marker" aria-hidden="true"></span>
   <div>
     <h3>Search and synthesize</h3>
     <p>Rebuild search documents and feed Muninn or Huginn work with evidence, not an undifferentiated text swamp.</p>
@@ -334,7 +313,7 @@ $ php artisan search:rebuild</code></pre>
   </ol>
 </section>
 
-      <section class="section-shell skills-section" id="muninn" data-reveal>
+      <section class="section-shell skills-section" id="skills" data-reveal>
   <div class="section-intro">
     <p class="kicker">Muninn</p>
     <h2>Biography work needs a paper trail.</h2>
@@ -386,23 +365,14 @@ $ php artisan search:rebuild</code></pre>
   </div>
   <div class="showcase-grid">
     <article class="showcase-frame">
-  <div class="frame-placeholder">
-    <span>Mail</span>
-  </div>
   <h3>Thread evidence</h3>
   <p>Messages, labels, attachments, sender context, and important-mail scoring stay connected.</p>
 </article>
 <article class="showcase-frame">
-  <div class="frame-placeholder">
-    <span>Social</span>
-  </div>
   <h3>Export structure</h3>
   <p>Posts, reactions, comments, profile snapshots, and media references keep their source-specific roles.</p>
 </article>
 <article class="showcase-frame">
-  <div class="frame-placeholder">
-    <span>Archive</span>
-  </div>
   <h3>Old-source context</h3>
   <p>Wayback, FidoNet, and media imports keep enough provenance to explain where a record came from.</p>
 </article>
@@ -414,20 +384,14 @@ $ php artisan search:rebuild</code></pre>
     <p class="kicker">Quick start</p>
     <h2>Run it locally first.</h2>
   </div>
-  <div class="terminal terminal-wide">
-    <div class="terminal-title">Commands</div>
-    <pre><code>$ composer install
-$ cp .env.example .env
-$ php artisan key:generate
-$ php artisan migrate
-$ php artisan search:rebuild</code></pre>
-  </div>
 </section>
 
       <section class="section-shell boundary" id="storage-boundary" data-reveal>
-  <p class="kicker">Storage rule</p>
-  <h2>MySQL is canonical. Markdown is compiled output.</h2>
-  <p>Norner keeps imported source material in the database, writes compiled markdown under `wiki/`, and keeps private source dumps under ignored local storage. The public repo gets the machinery, not the diary.</p>
+  <div>
+    <p class="kicker">Storage rule</p>
+    <h2>MySQL is canonical. Markdown is compiled output.</h2>
+    <p>Norner keeps imported source material in the database, writes compiled markdown under `wiki/`, and keeps private source dumps under ignored local storage. The public repo gets the machinery, not the diary.</p>
+  </div>
 </section>
 
       <section class="section-shell name-story" id="why-norner" data-reveal>
@@ -454,6 +418,6 @@ $ php artisan search:rebuild</code></pre>
   <a href="https://github.com/odinns/norner">github.com/odinns/norner</a>
 </footer>
 
-    <script src="/norner/assets/site.js" defer></script>
+    <script src="/norner/assets/site.js?v=20260507g" defer></script>
   </body>
 </html>
