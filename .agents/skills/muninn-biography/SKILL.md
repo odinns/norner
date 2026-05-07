@@ -1,6 +1,6 @@
 ---
 name: muninn-biography
-description: Use when creating or reviewing evidence-bound Norner biography work: timelines, episodes, source maps, people, places, arcs, unresolved gaps, and biography-facing review artifacts from bounded Norner evidence.
+description: "Use when creating or reviewing evidence-bound Norner biography work: timelines, episodes, source maps, people, places, arcs, unresolved gaps, and biography-facing review artifacts from bounded Norner evidence."
 ---
 
 # Muninn Biography

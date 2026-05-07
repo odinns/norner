@@ -7,6 +7,7 @@
     "licenseUrl": "https://github.com/odinns/norner/blob/main/LICENSE",
     "tagline": "Turn personal archives into traceable memory.",
     "description": "Norner imports personal source archives into MySQL, keeps evidence attached, and produces bounded handoffs for biography, search, and AI-assisted synthesis.",
+    "assetVersion": "20260507g",
     "skin": "norner-light",
     "logo": {
       "mark": "assets/brand/norner-mark.svg",
@@ -19,7 +20,7 @@
     { "label": "Uses", "href": "#uses" },
     { "label": "Audience", "href": "#audience" },
     { "label": "Layers", "href": "#layers" },
-    { "label": "Skills", "href": "#muninn" },
+    { "label": "Skills", "href": "#skills" },
     { "label": "Pipeline", "href": "#pipeline" },
     { "label": "Evidence", "href": "#evidence" },
     { "label": "Proof", "href": "#proof" },
@@ -33,24 +34,6 @@
     "primaryCta": { "label": "View on GitHub", "href": "https://github.com/odinns/norner" },
     "secondaryCta": { "label": "Read the README", "href": "https://github.com/odinns/norner#readme" }
   },
-  "terminals": [
-    {
-      "title": "Importer flow",
-      "lines": [
-        "php artisan import:gmail",
-        "php artisan import:chatgpt",
-        "php artisan import:fidonet"
-      ]
-    },
-    {
-      "title": "Evidence handoff flow",
-      "lines": [
-        "php artisan handoff:gmail-source-pages",
-        "php artisan gmail:triage-important",
-        "php artisan search:rebuild"
-      ]
-    }
-  ],
   "sections": [
     {
       "id": "sources",
@@ -180,7 +163,7 @@
     ]
   },
   "skills": {
-    "id": "muninn",
+    "id": "skills",
     "kicker": "Muninn",
     "title": "Biography work needs a paper trail.",
     "body": "Norner is the storehouse below the agent work modes. It gives Muninn, Huginn, and Mimir enough structured evidence to work cautiously, revise cleanly, and avoid turning memory into fan fiction.",

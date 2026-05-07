@@ -35,7 +35,10 @@ const get = (source, path) =>
 
 const assetPath = (config, path) => {
   const resolved = get(config, path) ?? path;
-  return `${config.site.basePath}${String(resolved).replace(/^\/+/, '')}`;
+  const asset = String(resolved).replace(/^\/+/, '');
+  const versioned = ['assets/site.css', 'assets/site.js'].includes(asset) && config.site.assetVersion != null;
+
+  return `${config.site.basePath}${asset}${versioned ? `?v=${encodeURIComponent(config.site.assetVersion)}` : ''}`;
 };
 
 const renderTemplate = (template, config, extras = {}) =>
@@ -60,20 +63,10 @@ const linkList = (items, className) =>
     .map((item) => `<a class="${className}" href="${escapeHtml(item.href)}">${escapeHtml(item.label)}</a>`)
     .join('\n');
 
-const terminalBlocks = (terminals) =>
-  terminals
-    .map(
-      (terminal) => `<div class="terminal">
-  <div class="terminal-title">${escapeHtml(terminal.title)}</div>
-  <pre><code>${terminal.lines.map((line) => `$ ${escapeHtml(line)}`).join('\n')}</code></pre>
-</div>`,
-    )
-    .join('\n');
-
 const featureSections = (sections) =>
   sections
     .map(
-      (section) => `<section class="section-shell feature-section" id="${escapeHtml(section.id)}" data-reveal>
+      (section) => `<section class="section-shell feature-section feature-section-${escapeHtml(section.id)}" id="${escapeHtml(section.id)}" data-reveal>
   <div class="section-intro">
     <p class="kicker">${escapeHtml(section.kicker)}</p>
     <h2>${escapeHtml(section.title)}</h2>
@@ -97,7 +90,6 @@ const pipelineSteps = (steps) =>
   steps
     .map(
       (step) => `<li>
-  <span class="step-marker" aria-hidden="true"></span>
   <div>
     <h3>${escapeHtml(step.title)}</h3>
     <p>${escapeHtml(step.body)}</p>
@@ -120,9 +112,6 @@ const showcaseFrames = (frames) =>
   frames
     .map(
       (frame) => `<article class="showcase-frame">
-  <div class="frame-placeholder">
-    <span>${escapeHtml(frame.label)}</span>
-  </div>
   <h3>${escapeHtml(frame.title)}</h3>
   <p>${escapeHtml(frame.body)}</p>
 </article>`,
@@ -158,13 +147,11 @@ const build = async () => {
 
   const extras = {
     nav: linkList(config.nav, 'nav-link'),
-    terminals: terminalBlocks(config.terminals),
     sections: featureSections(config.sections),
     pipelineSteps: pipelineSteps(config.pipeline.steps),
     skillsItems: cardItems(config.skills.items, 'handoff-card'),
     aiHandoffItems: cardItems(config.aiHandoff.items, 'handoff-card'),
     showcaseFrames: showcaseFrames(config.showcase.frames),
-    quickStartCommands: config.quickStart.commands.map((command) => `$ ${escapeHtml(command)}`).join('\n'),
     ctaLinks: linkList(config.cta.links, 'button button-secondary'),
   };
 

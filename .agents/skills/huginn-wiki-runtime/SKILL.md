@@ -1,6 +1,6 @@
 ---
 name: huginn-wiki-runtime
-description: Use when running Norner's LLM-WIKI-style agent memory work: source summaries, concepts, decisions, self/persona/voice pages, Q&A outputs, annotations, and wiki health checks from bounded evidence.
+description: "Use when running Norner's LLM-WIKI-style agent memory work: source summaries, concepts, decisions, self/persona/voice pages, Q&A outputs, annotations, and wiki health checks from bounded evidence."
 ---
 
 # Huginn Wiki Runtime
