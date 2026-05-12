@@ -95,6 +95,7 @@ Current source families:
 - Gmail
 - Apple Messages
 - Apple Health
+- Spotify Extended Streaming History
 - Wayback Machine
 - media collection bridge from Monique/mostly-unique
 - FidoNet bridge from GoldED/FidoNet
@@ -237,6 +238,7 @@ Examples:
 - Twitter authored tweets and media refs
 - Apple Messages conversations and participants
 - Apple Health records and workouts
+- Spotify listening events
 - Wayback captures
 
 Output:

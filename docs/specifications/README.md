@@ -31,6 +31,7 @@ Implemented importer families:
 - Gmail API
 - Apple Messages `chat.db`
 - Apple Health `export.xml` / `eksport.xml`
+- Spotify Extended Streaming History
 - Wayback Machine CDX captures
 - media collection bridge from the unpublished Monique/mostly-unique database
 - FidoNet bridge from an unpublished GoldED/FidoNet database

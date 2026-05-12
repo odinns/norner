@@ -61,6 +61,13 @@ return [
                 'local-path',
             ],
         ],
+        'spotify' => [
+            'importer_key' => 'spotify',
+            'access_modes' => [
+                'archive',
+                'local-path',
+            ],
+        ],
         'media-collection' => [
             'importer_key' => 'media-collection',
             'access_modes' => [

@@ -16,7 +16,7 @@ Define the shared Laravel model rules for Norner importer tables so new importer
 - source-specific importer specs
 - `importer-framework.md`
 - `mysql-storage-contract.md`
-- existing table patterns from `chatgpt_*`, `gmail_*`, `apple_health_*`, `apple_messages_*`, `linkedin_*`, `twitter_*`, `instagram_*`, `facebook_*`, `fidonet_*`, and `media_files`
+- existing table patterns from `chatgpt_*`, `gmail_*`, `apple_health_*`, `apple_messages_*`, `linkedin_*`, `twitter_*`, `instagram_*`, `facebook_*`, `fidonet_*`, `spotify_*`, and `media_files`
 
 ## Outputs
 
@@ -37,6 +37,7 @@ Evidence from current specs:
 
 - ChatGPT uses separate archive, conversation, node, message, message-part, and asset tables because graph edges matter
 - Gmail uses separate account, thread, message, label, and attachment tables because ids and joins matter
+- Spotify uses source sets, listening events, and observations because logical play identity and export occurrence are different things
 - media collection uses one bridge table, `media_files`, because source truth already lives in `monique`
 - FidoNet keeps external canonical truth outside Norner and limits Norner tables to derived or integration state
 

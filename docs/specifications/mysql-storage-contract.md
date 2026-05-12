@@ -55,6 +55,7 @@ Source-owned tables use stable prefixes:
 - `media_collection_*`
 - `instagram_*`
 - `linkedin_*`
+- `spotify_*`
 
 ## Processing rules
 
