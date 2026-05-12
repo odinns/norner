@@ -11,6 +11,7 @@
     <meta name="theme-color" content="#f7f4ed">
     <link rel="icon" href="{{asset:site.logo.favicon}}" type="image/svg+xml">
     <link rel="stylesheet" href="{{asset:assets/site.css}}">
+    <link rel="stylesheet" href="{{asset:assets/analytics-consent.css}}">
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -28,6 +29,14 @@
       {{> cta}}
     </main>
     {{> footer}}
+    <div class="analytics-consent" data-analytics-consent hidden>
+      <p>Norner uses privacy-light analytics after consent so Odinn can see whether the site is useful.</p>
+      <div class="analytics-consent-actions">
+        <button type="button" data-analytics-accept>Allow analytics</button>
+        <button type="button" data-analytics-decline>Decline</button>
+      </div>
+    </div>
     <script src="{{asset:assets/site.js}}" defer></script>
+    <script src="{{asset:assets/analytics-consent.js}}" data-measurement-id="G-G9DQP8ZTEX" defer></script>
   </body>
 </html>
