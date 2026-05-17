@@ -11,6 +11,8 @@ use App\Models\GmailMessage;
 use App\Models\LinkedinPosition;
 use App\Models\MediaFile;
 use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
@@ -19,12 +21,17 @@ class BuildPersonalMemoryPackAction
 {
     private const string DEFAULT_PATH = 'data/reviews/personal-memory-pack';
 
+    private const int BASE_SOURCE_LIMIT = 250;
+
+    private const int CURATED_SOURCE_LIMIT = 1000;
+
     public function __invoke(?string $path = null, bool $writeJsonl = false): BuildPersonalMemoryPackResult
     {
         $outputPath = $this->resolveOutputPath($path);
         File::ensureDirectoryExists($outputPath);
 
-        $items = $this->collectItems();
+        $curation = $this->readCuration($outputPath);
+        $items = $this->collectItems($curation);
 
         $this->writeMarkdown($outputPath, $items);
 
@@ -63,9 +70,10 @@ class BuildPersonalMemoryPackAction
     }
 
     /**
+     * @param  array{curated:list<string>, ignored:list<string>}  $curation
      * @return Collection<int, PersonalMemoryPackItem>
      */
-    private function collectItems(): Collection
+    private function collectItems(array $curation): Collection
     {
         return collect()
             ->concat($this->gmailItems())
@@ -74,6 +82,9 @@ class BuildPersonalMemoryPackAction
             ->concat($this->chatGptItems())
             ->concat($this->linkedinPositionItems())
             ->concat($this->mediaItems())
+            ->concat($this->curatedItems($curation['curated']))
+            ->unique('id')
+            ->filter(fn (PersonalMemoryPackItem $item): bool => $this->passesCuration($item, $curation))
             ->sortBy([
                 ['occurredAt', 'asc'],
                 ['id', 'asc'],
@@ -82,20 +93,44 @@ class BuildPersonalMemoryPackAction
     }
 
     /**
+     * @param  list<string>  $aliases
      * @return Collection<int, PersonalMemoryPackItem>
      */
-    private function gmailItems(): Collection
+    private function curatedItems(array $aliases): Collection
     {
-        return GmailMessage::query()
+        $databaseAliases = $this->databaseSearchAliases($aliases);
+
+        if ($databaseAliases === []) {
+            return collect();
+        }
+
+        return collect()
+            ->concat($this->gmailItems($databaseAliases))
+            ->concat($this->appleMessagesItems($databaseAliases))
+            ->concat($this->facebookMessageItems($databaseAliases))
+            ->concat($this->chatGptItems($databaseAliases))
+            ->concat($this->linkedinPositionItems($databaseAliases))
+            ->concat($this->mediaItems($databaseAliases));
+    }
+
+    /**
+     * @param  list<string>  $aliases
+     * @return Collection<int, PersonalMemoryPackItem>
+     */
+    private function gmailItems(array $aliases = []): Collection
+    {
+        $query = GmailMessage::query()
             ->where(function ($query): void {
                 $query
                     ->whereNotNull('body_plain')
                     ->orWhereNotNull('snippet')
                     ->orWhereNotNull('subject');
-            })
-            ->orderBy('message_received_at')
-            ->limit(250)
-            ->get()
+            });
+
+        $this->applyAliasSearch($query, ['from_header', 'to_header'], $aliases);
+        $this->applyBaseLimit($query, 'message_received_at', $aliases);
+
+        return $query->get()
             ->map(fn (GmailMessage $message): PersonalMemoryPackItem => new PersonalMemoryPackItem(
                 id: 'gmail-'.$this->slugId($message->message_id),
                 type: 'communication',
@@ -112,16 +147,27 @@ class BuildPersonalMemoryPackAction
     }
 
     /**
+     * @param  list<string>  $aliases
      * @return Collection<int, PersonalMemoryPackItem>
      */
-    private function appleMessagesItems(): Collection
+    private function appleMessagesItems(array $aliases = []): Collection
     {
-        return AppleMessagesMessage::query()
+        $query = AppleMessagesMessage::query()
             ->with('sender')
-            ->whereNotNull('text_body')
-            ->orderBy('sent_at')
-            ->limit(250)
-            ->get()
+            ->whereNotNull('text_body');
+
+        if ($aliases !== []) {
+            $query->where(function (Builder $query) use ($aliases): void {
+                $this->addAliasColumnClauses($query, ['group_title'], $aliases);
+                $this->addAliasRelationClauses($query, 'sender', ['display_name', 'identifier'], $aliases);
+                $this->addAliasRelationClauses($query, 'conversation', ['display_name', 'room_name', 'chat_identifier'], $aliases);
+                $this->addAliasColumnClauses($query, ['text_body'], $this->bodySearchAliases($aliases));
+            });
+        }
+
+        $this->applyBaseLimit($query, 'sent_at', $aliases);
+
+        return $query->get()
             ->map(fn (AppleMessagesMessage $message): PersonalMemoryPackItem => new PersonalMemoryPackItem(
                 id: 'apple-messages-'.$message->id,
                 type: 'communication',
@@ -138,16 +184,26 @@ class BuildPersonalMemoryPackAction
     }
 
     /**
+     * @param  list<string>  $aliases
      * @return Collection<int, PersonalMemoryPackItem>
      */
-    private function facebookMessageItems(): Collection
+    private function facebookMessageItems(array $aliases = []): Collection
     {
-        return FacebookMessage::query()
+        $query = FacebookMessage::query()
             ->with('sender')
-            ->whereNotNull('content')
-            ->orderBy('sent_at')
-            ->limit(250)
-            ->get()
+            ->whereNotNull('content');
+
+        if ($aliases !== []) {
+            $query->where(function (Builder $query) use ($aliases): void {
+                $this->addAliasRelationClauses($query, 'sender', ['display_name'], $aliases);
+                $this->addAliasRelationClauses($query, 'thread', ['title'], $aliases);
+                $this->addAliasColumnClauses($query, ['content'], $this->bodySearchAliases($aliases));
+            });
+        }
+
+        $this->applyBaseLimit($query, 'sent_at', $aliases);
+
+        return $query->get()
             ->map(fn (FacebookMessage $message): PersonalMemoryPackItem => new PersonalMemoryPackItem(
                 id: 'facebook-message-'.$message->id,
                 type: 'communication',
@@ -164,16 +220,25 @@ class BuildPersonalMemoryPackAction
     }
 
     /**
+     * @param  list<string>  $aliases
      * @return Collection<int, PersonalMemoryPackItem>
      */
-    private function chatGptItems(): Collection
+    private function chatGptItems(array $aliases = []): Collection
     {
-        return ChatGptMessage::query()
+        $query = ChatGptMessage::query()
             ->with(['conversation', 'parts'])
-            ->where('author_role', 'user')
-            ->orderBy('source_create_time')
-            ->limit(250)
-            ->get()
+            ->where('author_role', 'user');
+
+        if ($aliases !== []) {
+            $query->where(function (Builder $query) use ($aliases): void {
+                $this->addAliasRelationClauses($query, 'parts', ['text_part'], $this->bodySearchAliases($aliases));
+                $this->addAliasRelationClauses($query, 'conversation', ['title'], $aliases);
+            });
+        }
+
+        $this->applyBaseLimit($query, 'source_create_time', $aliases);
+
+        return $query->get()
             ->map(function (ChatGptMessage $message): PersonalMemoryPackItem {
                 $body = $message->parts
                     ->pluck('text_part')
@@ -199,14 +264,17 @@ class BuildPersonalMemoryPackAction
     }
 
     /**
+     * @param  list<string>  $aliases
      * @return Collection<int, PersonalMemoryPackItem>
      */
-    private function linkedinPositionItems(): Collection
+    private function linkedinPositionItems(array $aliases = []): Collection
     {
-        return LinkedinPosition::query()
-            ->orderBy('started_on')
-            ->limit(250)
-            ->get()
+        $query = LinkedinPosition::query();
+
+        $this->applyAliasSearch($query, ['company_name', 'title', 'description', 'location'], $aliases);
+        $this->applyBaseLimit($query, 'started_on', $aliases);
+
+        return $query->get()
             ->map(fn (LinkedinPosition $position): PersonalMemoryPackItem => new PersonalMemoryPackItem(
                 id: 'linkedin-position-'.$position->id,
                 type: 'work',
@@ -223,15 +291,22 @@ class BuildPersonalMemoryPackAction
     }
 
     /**
+     * @param  list<string>  $aliases
      * @return Collection<int, PersonalMemoryPackItem>
      */
-    private function mediaItems(): Collection
+    private function mediaItems(array $aliases = []): Collection
     {
-        return MediaFile::query()
-            ->orderBy('event_date')
-            ->orderBy('id')
-            ->limit(250)
-            ->get()
+        $query = MediaFile::query();
+
+        $this->applyAliasSearch($query, ['event_label', 'basename', 'directory_full_path'], $aliases);
+
+        if ($aliases === []) {
+            $query->orderByDesc('event_date')->orderByDesc('id')->limit(self::BASE_SOURCE_LIMIT);
+        } else {
+            $query->limit(self::CURATED_SOURCE_LIMIT);
+        }
+
+        return $query->get()
             ->map(fn (MediaFile $file): PersonalMemoryPackItem => new PersonalMemoryPackItem(
                 id: 'media-file-'.$file->id,
                 type: 'media',
@@ -514,5 +589,248 @@ class BuildPersonalMemoryPackAction
         }
 
         return hash('xxh128', $value);
+    }
+
+    /**
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $query
+     * @param  list<string>  $columns
+     * @param  list<string>  $aliases
+     */
+    private function applyAliasSearch(Builder $query, array $columns, array $aliases): void
+    {
+        if ($aliases === []) {
+            return;
+        }
+
+        $query->where(function (Builder $query) use ($columns, $aliases): void {
+            $this->addAliasColumnClauses($query, $columns, $aliases);
+        });
+    }
+
+    /**
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $query
+     * @param  list<string>  $columns
+     * @param  list<string>  $aliases
+     */
+    private function addAliasColumnClauses(Builder $query, array $columns, array $aliases): void
+    {
+        foreach ($aliases as $alias) {
+            $pattern = $this->likePattern($alias);
+
+            foreach ($columns as $column) {
+                $query->orWhere($column, 'like', $pattern);
+            }
+        }
+    }
+
+    /**
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $query
+     * @param  list<string>  $columns
+     * @param  list<string>  $aliases
+     */
+    private function addAliasRelationClauses(Builder $query, string $relation, array $columns, array $aliases): void
+    {
+        if ($aliases === []) {
+            return;
+        }
+
+        $query->orWhereHas($relation, function (Builder $query) use ($columns, $aliases): void {
+            $this->applyAliasSearch($query, $columns, $aliases);
+        });
+    }
+
+    /**
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $query
+     * @param  list<string>  $aliases
+     */
+    private function applyBaseLimit(Builder $query, string $orderColumn, array $aliases): void
+    {
+        if ($aliases === []) {
+            $query->orderByDesc($orderColumn)->limit(self::BASE_SOURCE_LIMIT);
+
+            return;
+        }
+
+        $query->limit(self::CURATED_SOURCE_LIMIT);
+    }
+
+    /**
+     * @param  list<string>  $aliases
+     * @return list<string>
+     */
+    private function bodySearchAliases(array $aliases): array
+    {
+        return $this->databaseSearchAliases($aliases);
+    }
+
+    /**
+     * @param  list<string>  $aliases
+     * @return list<string>
+     */
+    private function databaseSearchAliases(array $aliases): array
+    {
+        return array_values(collect($aliases)
+            ->filter(function (string $alias): bool {
+                $normalized = $this->normalized($alias);
+
+                return str_contains($normalized, '@') || str_contains($normalized, ' ');
+            })
+            ->values()
+            ->all());
+    }
+
+    private function likePattern(string $alias): string
+    {
+        return '%'.addcslashes($alias, '\\%_').'%';
+    }
+
+    /**
+     * @return array{curated:list<string>, ignored:list<string>}
+     */
+    private function readCuration(string $outputPath): array
+    {
+        return [
+            'curated' => $this->readAliasBlocks($outputPath.'/curated-people.md'),
+            'ignored' => $this->readIgnoredPeople($outputPath.'/ignore-people.md'),
+        ];
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function readAliasBlocks(string $path): array
+    {
+        if (! File::exists($path)) {
+            return [];
+        }
+
+        $aliases = [];
+        $inAliases = false;
+
+        foreach (explode("\n", File::get($path)) as $line) {
+            $trimmed = trim($line);
+
+            if ($trimmed === 'Aliases:') {
+                $inAliases = true;
+
+                continue;
+            }
+
+            if ($inAliases && $trimmed === '') {
+                continue;
+            }
+
+            if ($inAliases && (str_ends_with($trimmed, ':') || str_starts_with($trimmed, '#'))) {
+                $inAliases = false;
+            }
+
+            if ($inAliases && str_starts_with($trimmed, '- ')) {
+                $aliases[] = trim(substr($trimmed, 2));
+            }
+        }
+
+        return $this->cleanAliases($aliases);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function readIgnoredPeople(string $path): array
+    {
+        if (! File::exists($path)) {
+            return [];
+        }
+
+        $aliases = [];
+
+        foreach (explode("\n", File::get($path)) as $line) {
+            $trimmed = trim($line);
+
+            if (str_starts_with($trimmed, '- ')) {
+                $aliases[] = trim(substr($trimmed, 2));
+            }
+        }
+
+        return $this->cleanAliases($aliases);
+    }
+
+    /**
+     * @param  list<string>  $aliases
+     * @return list<string>
+     */
+    private function cleanAliases(array $aliases): array
+    {
+        return array_values(collect($aliases)
+            ->map(fn (string $alias): string => trim($alias))
+            ->filter(fn (string $alias): bool => $alias !== '')
+            ->unique()
+            ->values()
+            ->all());
+    }
+
+    /**
+     * @param  array{curated:list<string>, ignored:list<string>}  $curation
+     */
+    private function passesCuration(PersonalMemoryPackItem $item, array $curation): bool
+    {
+        if ($this->matchesAny($item, $curation['curated'])) {
+            return true;
+        }
+
+        return ! $this->matchesAny($item, $curation['ignored']);
+    }
+
+    /**
+     * @param  list<string>  $aliases
+     */
+    private function matchesAny(PersonalMemoryPackItem $item, array $aliases): bool
+    {
+        foreach ($aliases as $alias) {
+            if ($this->matchesAlias($item, $alias)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function matchesAlias(PersonalMemoryPackItem $item, string $alias): bool
+    {
+        $normalizedAlias = $this->normalized($alias);
+
+        if ($normalizedAlias === '') {
+            return false;
+        }
+
+        foreach ($item->people as $person) {
+            if ($this->normalized($person) === $normalizedAlias) {
+                return true;
+            }
+        }
+
+        if (mb_strlen($normalizedAlias) < 3) {
+            return false;
+        }
+
+        $haystack = $this->normalized($item->title.' '.$item->body);
+
+        return str_contains($haystack, $normalizedAlias);
+    }
+
+    private function normalized(string $value): string
+    {
+        return (string) Str::of($value)
+            ->lower()
+            ->replaceMatches('/[<>"\']/', '')
+            ->replaceMatches('/\s+/', ' ')
+            ->trim();
     }
 }

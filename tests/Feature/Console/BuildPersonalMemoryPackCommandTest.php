@@ -112,6 +112,74 @@ it('writes review scaffolding and an empty valid jsonl file when no sources exis
     expect(File::get($outputPath.'/open-questions.md'))->toContain('No imported evidence rows were available');
 });
 
+it('uses curation files so later important people are not starved by old source rows', function (): void {
+    $gmailAccount = GmailAccount::query()->create([
+        'account_key' => 'gmail-account',
+        'account_email' => 'odinn@example.test',
+        'display_name' => 'Odinn',
+        'access_mode' => 'fixture',
+    ]);
+    $gmailThread = GmailThread::query()->create([
+        'gmail_account_id' => $gmailAccount->id,
+        'thread_id' => 'thread-1',
+    ]);
+
+    foreach (range(1, 260) as $index) {
+        GmailMessage::query()->create([
+            'gmail_thread_id' => $gmailThread->id,
+            'message_id' => 'old-spam-'.$index,
+            'from_header' => 'Best Replica Shop <spam-'.$index.'@example.test>',
+            'to_header' => 'Odinn <odinn@example.test>',
+            'subject' => 'Replica watch '.$index,
+            'body_plain' => 'Old low-value mail.',
+            'message_received_at' => '2002-01-01 00:00:00',
+        ]);
+    }
+
+    GmailMessage::query()->create([
+        'gmail_thread_id' => $gmailThread->id,
+        'message_id' => 'alma-message',
+        'from_header' => 'Alma Ducheyne <alma@example.test>',
+        'to_header' => 'Odinn <odinn@example.test>',
+        'subject' => 'Birthday',
+        'body_plain' => 'Kære Odinn. Kh Alma',
+        'message_received_at' => '2019-02-17 20:39:27',
+    ]);
+    GmailMessage::query()->create([
+        'gmail_thread_id' => $gmailThread->id,
+        'message_id' => 'recent-base-message',
+        'from_header' => 'Neutral Sender <neutral@example.test>',
+        'to_header' => 'Odinn <odinn@example.test>',
+        'subject' => 'Recent useful context',
+        'body_plain' => 'A recent row should beat ancient low-value rows in the bounded base sample.',
+        'message_received_at' => '2024-01-01 12:00:00',
+    ]);
+
+    $outputPath = base_path('storage/framework/testing/personal-memory-pack/curated');
+    File::ensureDirectoryExists($outputPath);
+    File::put($outputPath.'/curated-people.md', "# Curated\n\n### Alma Ducheyne\n\nAliases:\n\n- Alma\n- Alma Ducheyne\n");
+    File::put($outputPath.'/ignore-people.md', "# Ignore\n\n- Best Replica Shop\n");
+
+    Artisan::call('huginn:personal-memory-pack', [
+        '--path' => $outputPath,
+        '--jsonl' => true,
+    ]);
+
+    $timeline = File::get($outputPath.'/timeline.md');
+
+    expect($timeline)->toContain('gmail_messages:alma-message');
+    expect($timeline)->toContain('gmail_messages:recent-base-message');
+    expect(str_contains($timeline, 'old-spam-1'))->toBeFalse();
+
+    $rows = personalMemoryPackJsonlRows($outputPath.'/search/documents.jsonl');
+
+    $sourceRefs = collect($rows)->pluck('source_refs')->flatten()->all();
+
+    expect($sourceRefs)->toContain('gmail_messages:alma-message');
+    expect($sourceRefs)->toContain('gmail_messages:recent-base-message');
+    expect(in_array('gmail_messages:old-spam-1', $sourceRefs, true))->toBeFalse();
+});
+
 it('does not read local personal context files while building the pack', function (): void {
     File::partialMock()
         ->shouldNotReceive('get')
