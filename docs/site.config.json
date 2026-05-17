@@ -42,7 +42,7 @@
       "body": "Norner treats each archive as a source with its own shape, not as generic text mulch.",
       "items": [
         { "title": "Mail and threads", "body": "Gmail messages, labels, attachments, thread links, important-mail triage, and source-page handoffs." },
-        { "title": "Chats and exports", "body": "ChatGPT conversations, Apple Messages, Facebook, Instagram, Twitter, LinkedIn, and their source-specific media references." },
+        { "title": "Chats and exports", "body": "ChatGPT conversations, Apple Messages, MacBook Contacts, Facebook, Instagram, Twitter, LinkedIn, and their source-specific media references." },
         { "title": "Old networks", "body": "FidoNet areas, participants, messages, threads, cleanup notes, and observations kept separate from authored text." },
         { "title": "Files and captures", "body": "Media collections, Apple Health records, Wayback captures, screenshots, extracted text, and provenance links." }
       ]
@@ -159,6 +159,7 @@
       { "title": "Preserve evidence", "body": "Keep attachments, media references, timestamps, participants, labels, URLs, and source-specific identifiers intact." },
       { "title": "Observe carefully", "body": "Write derived observations as their own layer, with the source record still visible underneath." },
       { "title": "Build handoffs", "body": "Produce bounded artifacts for source navigation, important evidence bundles, and biography candidate work." },
+      { "title": "Normalize contacts", "body": "Run `php artisan import:contacts <AddressBook-v22.abcddb>` so phone numbers and email addresses can resolve to known people in review artifacts." },
       { "title": "Build review packs", "body": "Run `php artisan huginn:personal-memory-pack --jsonl` to write editable Markdown plus optional local Meilisearch JSONL without mixing it into canonical source search." },
       { "title": "Search and synthesize", "body": "Rebuild search documents and feed Muninn or Huginn work with evidence, not an undifferentiated text swamp." }
     ]

@@ -212,6 +212,31 @@ cp ~/Library/Messages/chat.db data/sources/apple-messages/chat.db
 php artisan import:apple-messages data/sources/apple-messages/chat.db --attachments-root=~/Library/Messages/Attachments
 ```
 
+## MacBook Contacts
+
+Norner can import MacBook Contacts for person normalization.
+
+Source databases usually live here:
+
+```text
+~/Library/Application Support/AddressBook/AddressBook-v22.abcddb
+~/Library/Application Support/AddressBook/Sources/*/AddressBook-v22.abcddb
+```
+
+Find them:
+
+```bash
+find "$HOME/Library/Application Support/AddressBook" -name 'AddressBook-v22.abcddb' -type f
+```
+
+Import:
+
+```bash
+php artisan import:contacts "$HOME/Library/Application Support/AddressBook/AddressBook-v22.abcddb"
+```
+
+Contacts are used as alias evidence. Phone numbers and email addresses can normalize to known people in generated review artifacts, especially the personal memory pack.
+
 ## Apple Health
 
 Official Apple privacy/data docs:

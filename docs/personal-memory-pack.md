@@ -45,6 +45,14 @@ Include local-search files:
 php artisan huginn:personal-memory-pack --jsonl
 ```
 
+Optional but recommended before serious people review:
+
+```bash
+php artisan import:contacts ~/Library/Application\ Support/AddressBook/AddressBook-v22.abcddb
+```
+
+Imported Contacts let the pack normalize phone numbers and email addresses to human names. That affects `people.md`, `relationship-arcs.md`, and JSONL `people` fields without mutating canonical source-message tables.
+
 ## Generated Markdown
 
 The command writes:
@@ -112,3 +120,4 @@ This index is separate from Norner's canonical Scout projection. Mixing synthesi
 - It is a first review pack, not a full biography.
 - It keeps snippets short to avoid dumping long private source text.
 - Source coverage depends on which importers have already populated the database.
+- Person names improve when Contacts have been imported first. Without that, standalone phone numbers may still appear as review noise.

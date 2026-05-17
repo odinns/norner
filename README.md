@@ -34,6 +34,7 @@ There is no real Mimir web UI yet. The useful surface today is CLI import, canon
 | Instagram exports | `php artisan import:instagram <path>` | Working archive importer for profile/posts/media refs |
 | Gmail API | `php artisan import:gmail <credentials.json> --query="..."` | Working bounded API importer |
 | Apple Messages | `php artisan import:apple-messages <chat.db-or-dir>` | Working local database importer |
+| MacBook Contacts | `php artisan import:contacts <AddressBook-v22.abcddb>` | Working local normalization importer |
 | Apple Health | `php artisan import:apple-health <export.xml-or-dir>` | Working XML importer |
 | Wayback Machine | `php artisan import:wayback <host-or-url>` | Working bounded CDX importer |
 | Media collection | `php artisan import:media-collection <env-file>` | Works with an unpublished Monique/mostly-unique database |
@@ -51,6 +52,7 @@ Norner is already useful for private evidence work:
 - Build bounded handoffs from canonical rows so later biography tooling can work from a known slice.
 - Build Gmail important-mail evidence bundles for focused review.
 - Build a personal memory pack from imported evidence for Markdown review and optional local Meilisearch ingestion.
+- Import MacBook Contacts so phone numbers and email addresses normalize to real people in review artifacts.
 - Rebuild search documents and inspect cross-source matches with Meilisearch.
 - Use Gmail query scopes to isolate eras, correspondents, projects, or messy little correspondence knots.
 - Compare signals across sources: a LinkedIn role, Gmail thread, Facebook message, photo directory, ChatGPT conversation, and Wayback page can all become evidence in the same local system.
@@ -127,6 +129,7 @@ php artisan import:linkedin data/sources/linkedin/Basic_LinkedInDataExport
 php artisan import:instagram data/sources/instagram/instagram-yourname-json
 php artisan import:apple-health data/sources/apple-health/export.xml
 php artisan import:apple-messages ~/Library/Messages/chat.db --attachments-root=~/Library/Messages/Attachments
+php artisan import:contacts ~/Library/Application\ Support/AddressBook/AddressBook-v22.abcddb
 ```
 
 Gmail is API-first:
@@ -147,6 +150,8 @@ php artisan huginn:personal-memory-pack --path=~/Projects/ash/memory
 ```
 
 The default output is `data/reviews/personal-memory-pack/`. See [docs/personal-memory-pack.md](docs/personal-memory-pack.md).
+
+Contacts are optional but useful before memory-pack work. They let the pack show `Alma Ducheyne` instead of a lonely phone number pretending to be a person. See [docs/contacts-import.md](docs/contacts-import.md).
 
 Wayback imports are bounded by host, prefix, or exact URL:
 
@@ -175,6 +180,7 @@ Short version:
 - [docs/specifications/README.md](docs/specifications/README.md): implementation specs and read order.
 - [docs/source-archives.md](docs/source-archives.md): how to obtain source archives.
 - [docs/gmail-access.md](docs/gmail-access.md): Gmail OAuth setup and import flow.
+- [docs/contacts-import.md](docs/contacts-import.md): MacBook Contacts import for person and alias normalization.
 - [docs/operator-workflow.md](docs/operator-workflow.md): Gmail-first evidence bundle review workflow.
 - [docs/personal-memory-pack.md](docs/personal-memory-pack.md): deterministic Huginn memory-pack output and local-search import notes.
 - [docs/handoff-explainer.md](docs/handoff-explainer.md): what source handoffs are and why they exist.
