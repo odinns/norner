@@ -9,6 +9,9 @@ use App\Models\ChatGptMessage;
 use App\Models\ContactAlias;
 use App\Models\FacebookMessage;
 use App\Models\GmailMessage;
+use App\Models\IdentityPerson;
+use App\Models\IdentitySourceIdentity;
+use App\Models\LinkedinMessage;
 use App\Models\LinkedinPosition;
 use App\Models\MediaFile;
 use Carbon\CarbonInterface;
@@ -26,8 +29,15 @@ class BuildPersonalMemoryPackAction
 
     private const int CURATED_SOURCE_LIMIT = 1000;
 
+    /**
+     * @var array<string, string|null>
+     */
+    private array $sourcePersonCache = [];
+
     public function __invoke(?string $path = null, bool $writeJsonl = false): BuildPersonalMemoryPackResult
     {
+        $this->sourcePersonCache = [];
+
         $outputPath = $this->resolveOutputPath($path);
         File::ensureDirectoryExists($outputPath);
 
@@ -81,6 +91,7 @@ class BuildPersonalMemoryPackAction
             ->concat($this->appleMessagesItems())
             ->concat($this->facebookMessageItems())
             ->concat($this->chatGptItems())
+            ->concat($this->linkedinMessageItems())
             ->concat($this->linkedinPositionItems())
             ->concat($this->mediaItems())
             ->concat($this->curatedItems($curation['curated']))
@@ -111,6 +122,7 @@ class BuildPersonalMemoryPackAction
             ->concat($this->appleMessagesItems($databaseAliases))
             ->concat($this->facebookMessageItems($databaseAliases))
             ->concat($this->chatGptItems($databaseAliases))
+            ->concat($this->linkedinMessageItems($databaseAliases))
             ->concat($this->linkedinPositionItems($databaseAliases))
             ->concat($this->mediaItems($databaseAliases));
     }
@@ -139,7 +151,7 @@ class BuildPersonalMemoryPackAction
                 title: $this->compactTitle('Gmail', $message->subject),
                 body: $this->compactBody($message->body_plain ?? $message->snippet ?? $message->subject ?? ''),
                 occurredAt: $this->dateString($message->message_received_at),
-                people: $this->people([$this->headerName($message->from_header), $this->headerName($message->to_header)]),
+                people: $this->people([$this->gmailHeaderPerson($message->from_header), $this->gmailHeaderPerson($message->to_header)]),
                 topics: ['gmail', 'email'],
                 confidence: 'high',
                 sensitive: $this->looksSensitive($message->subject.' '.$message->body_plain.' '.$message->snippet),
@@ -176,7 +188,16 @@ class BuildPersonalMemoryPackAction
                 title: 'Apple Messages exchange',
                 body: $this->compactBody($message->text_body ?? ''),
                 occurredAt: $this->dateString($message->sent_at),
-                people: $this->people([$message->sender?->display_name, $message->sender?->identifier]),
+                people: $this->people([
+                    $message->sender === null
+                        ? null
+                        : $this->sourcePerson(
+                            'apple_messages',
+                            'apple_messages_participants',
+                            (string) $message->sender->id,
+                            $message->sender->display_name ?: $message->sender->identifier,
+                        ),
+                ]),
                 topics: ['apple-messages', 'messages'],
                 confidence: 'high',
                 sensitive: $this->looksSensitive($message->text_body),
@@ -212,7 +233,16 @@ class BuildPersonalMemoryPackAction
                 title: 'Facebook message',
                 body: $this->compactBody($message->content ?? ''),
                 occurredAt: $this->dateString($message->sent_at),
-                people: $this->people([$message->sender?->display_name]),
+                people: $this->people([
+                    $message->sender === null
+                        ? null
+                        : $this->sourcePerson(
+                            'facebook',
+                            'facebook_people',
+                            (string) $message->sender->id,
+                            $message->sender->display_name,
+                        ),
+                ]),
                 topics: ['facebook', 'messages'],
                 confidence: 'high',
                 sensitive: $this->looksSensitive($message->content),
@@ -263,6 +293,50 @@ class BuildPersonalMemoryPackAction
             })
             ->filter(fn (PersonalMemoryPackItem $item): bool => $item->body !== '')
             ->values();
+    }
+
+    /**
+     * @param  list<string>  $aliases
+     * @return Collection<int, PersonalMemoryPackItem>
+     */
+    private function linkedinMessageItems(array $aliases = []): Collection
+    {
+        $query = LinkedinMessage::query()
+            ->with('sender')
+            ->whereNotNull('content');
+
+        if ($aliases !== []) {
+            $query->where(function (Builder $query) use ($aliases): void {
+                $this->addAliasRelationClauses($query, 'sender', ['display_name'], $aliases);
+                $this->addAliasColumnClauses($query, ['content', 'to_display'], $this->bodySearchAliases($aliases));
+            });
+        }
+
+        $this->applyBaseLimit($query, 'sent_at', $aliases);
+
+        return $query->get()
+            ->map(fn (LinkedinMessage $message): PersonalMemoryPackItem => new PersonalMemoryPackItem(
+                id: 'linkedin-message-'.$message->id,
+                type: 'communication',
+                title: 'LinkedIn message',
+                body: $this->compactBody($message->content ?? ''),
+                occurredAt: $this->dateString($message->sent_at),
+                people: $this->people([
+                    $message->sender === null
+                        ? null
+                        : $this->sourcePerson(
+                            'linkedin',
+                            'linkedin_people',
+                            (string) $message->sender->id,
+                            $message->sender->display_name,
+                        ),
+                ]),
+                topics: ['linkedin', 'messages'],
+                confidence: 'high',
+                sensitive: $this->looksSensitive($message->content),
+                sourceRefs: ['linkedin_messages:'.$message->id],
+                markdownFile: 'timeline.md',
+            ));
     }
 
     /**
@@ -582,6 +656,61 @@ class BuildPersonalMemoryPackAction
         return trim($header);
     }
 
+    private function gmailHeaderPerson(?string $header): ?string
+    {
+        $email = $this->headerEmail($header);
+        $fallback = $this->headerName($header);
+
+        if ($email === null) {
+            return $fallback;
+        }
+
+        return $this->sourcePerson('gmail', 'gmail_messages', 'email:'.$email, $fallback ?? $email);
+    }
+
+    private function headerEmail(?string $header): ?string
+    {
+        if ($header === null || trim($header) === '') {
+            return null;
+        }
+
+        if (preg_match('/<([^<>\s]+@[^<>\s]+)>/', $header, $matches) === 1) {
+            return strtolower(trim($matches[1]));
+        }
+
+        if (preg_match('/([^<,\s]+@[^<,\s]+)/', $header, $matches) === 1) {
+            return strtolower(trim($matches[1], " \t\n\r\0\x0B,;"));
+        }
+
+        return null;
+    }
+
+    private function sourcePerson(string $sourceType, string $sourceTable, string $sourceRecordId, ?string $fallback): ?string
+    {
+        $cacheKey = $sourceType.'|'.$sourceTable.'|'.$sourceRecordId;
+
+        if (array_key_exists($cacheKey, $this->sourcePersonCache)) {
+            return $this->sourcePersonCache[$cacheKey];
+        }
+
+        $sourceIdentity = IdentitySourceIdentity::query()
+            ->with('person')
+            ->where('source_type', $sourceType)
+            ->where('source_table', $sourceTable)
+            ->where('source_record_id', $sourceRecordId)
+            ->first();
+
+        if ($sourceIdentity?->person !== null) {
+            return $this->sourcePersonCache[$cacheKey] = $sourceIdentity->person->display_name;
+        }
+
+        if ($sourceIdentity !== null) {
+            return $this->sourcePersonCache[$cacheKey] = $sourceIdentity->display_label;
+        }
+
+        return $this->sourcePersonCache[$cacheKey] = $fallback;
+    }
+
     private function looksSensitive(?string $value): bool
     {
         if ($value === null || trim($value) === '') {
@@ -740,10 +869,11 @@ class BuildPersonalMemoryPackAction
     private function readCuration(string $outputPath): array
     {
         $curated = $this->readCuratedPeople($outputPath.'/curated-people.md');
+        $identityCuration = $this->readIdentityCuration($curated['canonical_people']);
 
         return [
-            'curated' => $curated['aliases'],
-            'canonical_people' => $curated['canonical_people'],
+            'curated' => $this->cleanAliases([...$curated['aliases'], ...$identityCuration['aliases']]),
+            'canonical_people' => [...$curated['canonical_people'], ...$identityCuration['canonical_people']],
             'contact_people' => $this->readContactPeople(),
             'ignored' => $this->readIgnoredPeople($outputPath.'/ignore-people.md'),
         ];
@@ -811,6 +941,45 @@ class BuildPersonalMemoryPackAction
     private function canonicalPersonName(string $heading): string
     {
         return trim(explode('/', $heading, 2)[0]);
+    }
+
+    /**
+     * @param  array<string, string>  $canonicalPeople
+     * @return array{aliases:list<string>, canonical_people:array<string, string>}
+     */
+    private function readIdentityCuration(array $canonicalPeople): array
+    {
+        if ($canonicalPeople === []) {
+            return ['aliases' => [], 'canonical_people' => []];
+        }
+
+        $aliases = [];
+        $identityCanonicalPeople = [];
+        $canonicalNames = array_values(array_unique($canonicalPeople));
+
+        IdentityPerson::query()
+            ->with(['aliases', 'sourceIdentities'])
+            ->whereIn('display_name', $canonicalNames)
+            ->get()
+            ->each(function (IdentityPerson $person) use (&$aliases, &$identityCanonicalPeople): void {
+                $aliases[] = $person->display_name;
+                $identityCanonicalPeople[$this->normalized($person->display_name)] = $person->display_name;
+
+                foreach ($person->aliases as $alias) {
+                    $aliases[] = $alias->value;
+                    $identityCanonicalPeople[$alias->normalized_value] = $person->display_name;
+                }
+
+                foreach ($person->sourceIdentities as $sourceIdentity) {
+                    $aliases[] = $sourceIdentity->display_label;
+                    $identityCanonicalPeople[$sourceIdentity->normalized_label] = $person->display_name;
+                }
+            });
+
+        return [
+            'aliases' => $this->cleanAliases($aliases),
+            'canonical_people' => $identityCanonicalPeople,
+        ];
     }
 
     /**

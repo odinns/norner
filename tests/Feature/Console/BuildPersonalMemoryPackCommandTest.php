@@ -19,7 +19,12 @@ use App\Models\FacebookThread;
 use App\Models\GmailAccount;
 use App\Models\GmailMessage;
 use App\Models\GmailThread;
+use App\Models\IdentityPerson;
+use App\Models\IdentitySourceIdentity;
 use App\Models\LinkedinArchive;
+use App\Models\LinkedinConversation;
+use App\Models\LinkedinMessage;
+use App\Models\LinkedinPerson;
 use App\Models\LinkedinPosition;
 use App\Models\MediaFile;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -218,7 +223,7 @@ it('uses imported contacts to normalize standalone phone number people', functio
         'identifier' => '+4525303458',
         'display_name' => null,
     ]);
-    AppleMessagesMessage::query()->create([
+    $appleMessage = AppleMessagesMessage::query()->create([
         'apple_messages_conversation_id' => $conversation->id,
         'sender_participant_id' => $sender->id,
         'canonical_key' => 'alma-phone-message',
@@ -246,6 +251,156 @@ it('uses imported contacts to normalize standalone phone number people', functio
     expect(str_contains($relationshipArcs, '+4525303458'))->toBeFalse();
     expect(collect($rows)->pluck('people')->flatten()->contains('Alma Ducheyne'))->toBeTrue();
     expect(collect($rows)->pluck('people')->flatten()->contains('+4525303458'))->toBeFalse();
+});
+
+it('resolves communication people through accepted source identities before raw labels', function (): void {
+    $person = IdentityPerson::query()->create([
+        'display_name' => 'Alma Ducheyne',
+        'review_state' => 'reviewed',
+    ]);
+
+    $gmailAccount = GmailAccount::query()->create([
+        'account_key' => 'gmail-account',
+        'account_email' => 'odinn@example.test',
+    ]);
+    $gmailThread = GmailThread::query()->create([
+        'gmail_account_id' => $gmailAccount->id,
+        'thread_id' => 'thread-identity',
+    ]);
+    GmailMessage::query()->create([
+        'gmail_thread_id' => $gmailThread->id,
+        'message_id' => 'gmail-identity',
+        'from_header' => 'Alma Raw <alma@example.test>',
+        'to_header' => 'Odinn <odinn@example.test>',
+        'subject' => 'Identity email',
+        'body_plain' => 'Email body.',
+        'message_received_at' => '2024-01-01 12:00:00',
+    ]);
+    GmailMessage::query()->create([
+        'gmail_thread_id' => $gmailThread->id,
+        'message_id' => 'gmail-unresolved',
+        'from_header' => 'Noisy Header <noisy@example.test>',
+        'to_header' => 'Odinn <odinn@example.test>',
+        'subject' => 'Unresolved email',
+        'body_plain' => 'Email body.',
+        'message_received_at' => '2024-01-02 12:00:00',
+    ]);
+    GmailMessage::query()->create([
+        'gmail_thread_id' => $gmailThread->id,
+        'message_id' => 'gmail-raw',
+        'from_header' => 'Raw Sender <raw@example.test>',
+        'to_header' => 'Odinn <odinn@example.test>',
+        'subject' => 'Raw email',
+        'body_plain' => 'Email body.',
+        'message_received_at' => '2024-01-03 12:00:00',
+    ]);
+
+    $conversation = AppleMessagesConversation::query()->create([
+        'conversation_key' => 'identity-apple-conversation',
+    ]);
+    $appleSender = AppleMessagesParticipant::query()->create([
+        'identifier' => '+4525303458',
+        'display_name' => 'Phone Raw',
+    ]);
+    $appleMessage = AppleMessagesMessage::query()->create([
+        'apple_messages_conversation_id' => $conversation->id,
+        'sender_participant_id' => $appleSender->id,
+        'canonical_key' => 'identity-apple-message',
+        'from_me' => false,
+        'text_body' => 'Apple body.',
+        'sent_at' => '2024-01-04 12:00:00',
+    ]);
+
+    $facebookArchive = FacebookArchive::query()->create([
+        'source_key' => 'identity-facebook',
+        'source_locator' => 'fixture/facebook/identity',
+        'access_mode' => 'fixture',
+    ]);
+    $facebookSender = FacebookPerson::query()->create([
+        'person_key' => 'identity-facebook-person',
+        'display_name' => 'Facebook Raw',
+    ]);
+    $facebookThread = FacebookThread::query()->create([
+        'facebook_archive_id' => $facebookArchive->id,
+        'thread_key' => 'identity-facebook-thread',
+        'category' => 'inbox',
+    ]);
+    $facebookMessage = FacebookMessage::query()->create([
+        'facebook_thread_id' => $facebookThread->id,
+        'sender_facebook_person_id' => $facebookSender->id,
+        'canonical_key' => 'identity-facebook-message',
+        'timestamp_ms' => 1,
+        'content' => 'Facebook body.',
+        'sent_at' => '2024-01-05 12:00:00',
+    ]);
+
+    $linkedinArchive = LinkedinArchive::query()->create([
+        'archive_key' => 'identity-linkedin',
+        'source_locator' => 'fixture/linkedin/identity',
+        'access_mode' => 'fixture',
+    ]);
+    $linkedinSender = LinkedinPerson::query()->create([
+        'person_key' => 'identity-linkedin-person',
+        'display_name' => 'LinkedIn Raw',
+    ]);
+    $linkedinConversation = LinkedinConversation::query()->create([
+        'first_seen_linkedin_archive_id' => $linkedinArchive->id,
+        'conversation_key' => 'identity-linkedin-conversation',
+        'source_conversation_id' => 'li-conversation',
+    ]);
+    $linkedinMessage = LinkedinMessage::query()->create([
+        'linkedin_conversation_id' => $linkedinConversation->id,
+        'first_seen_linkedin_archive_id' => $linkedinArchive->id,
+        'sender_linkedin_person_id' => $linkedinSender->id,
+        'canonical_key' => 'identity-linkedin-message',
+        'sent_at' => '2024-01-06 12:00:00',
+        'content' => 'LinkedIn body.',
+    ]);
+
+    foreach ([
+        ['gmail', 'gmail_messages', 'email:alma@example.test', 'gmail_messages:email:alma@example.test', 'Alma Gmail', $person->id],
+        ['apple_messages', 'apple_messages_participants', (string) $appleSender->id, 'apple_messages_participants:'.$appleSender->id, 'Alma Phone', $person->id],
+        ['facebook', 'facebook_people', (string) $facebookSender->id, 'facebook_people:'.$facebookSender->id, 'Alma Facebook', $person->id],
+        ['linkedin', 'linkedin_people', (string) $linkedinSender->id, 'linkedin_people:'.$linkedinSender->id, 'Alma LinkedIn', $person->id],
+        ['gmail', 'gmail_messages', 'email:noisy@example.test', 'gmail_messages:email:noisy@example.test', 'Clean Source Label', null],
+    ] as [$sourceType, $sourceTable, $sourceRecordId, $sourceRef, $displayLabel, $personId]) {
+        IdentitySourceIdentity::query()->create([
+            'source_type' => $sourceType,
+            'source_table' => $sourceTable,
+            'source_record_id' => $sourceRecordId,
+            'source_ref' => $sourceRef,
+            'display_label' => $displayLabel,
+            'normalized_label' => strtolower($displayLabel),
+            'identity_person_id' => $personId,
+        ]);
+    }
+
+    $outputPath = base_path('storage/framework/testing/personal-memory-pack/identity-resolution');
+
+    Artisan::call('huginn:personal-memory-pack', [
+        '--path' => $outputPath,
+        '--jsonl' => true,
+    ]);
+
+    $people = File::get($outputPath.'/people.md');
+    $relationshipArcs = File::get($outputPath.'/relationship-arcs.md');
+    $rows = personalMemoryPackJsonlRows($outputPath.'/search/documents.jsonl');
+    $jsonPeople = collect($rows)->pluck('people')->flatten();
+
+    expect($people)->toContain('Alma Ducheyne')
+        ->and($relationshipArcs)->toContain('Alma Ducheyne')
+        ->and($jsonPeople->contains('Alma Ducheyne'))->toBeTrue()
+        ->and($jsonPeople->contains('Clean Source Label'))->toBeTrue()
+        ->and($jsonPeople->contains('Raw Sender'))->toBeTrue()
+        ->and($people)->not->toContain('Alma Raw')
+        ->and($people)->not->toContain('Phone Raw')
+        ->and($people)->not->toContain('Facebook Raw')
+        ->and($people)->not->toContain('LinkedIn Raw');
+    expect($relationshipArcs)
+        ->toContain('gmail_messages:gmail-identity')
+        ->toContain('apple_messages_messages:'.$appleMessage->id)
+        ->toContain('facebook_messages:'.$facebookMessage->id)
+        ->toContain('linkedin_messages:'.$linkedinMessage->id);
 });
 
 it('does not read local personal context files while building the pack', function (): void {
