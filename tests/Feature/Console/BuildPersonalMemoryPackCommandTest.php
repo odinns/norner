@@ -146,7 +146,7 @@ it('uses curation files so later important people are not starved by old source 
     GmailMessage::query()->create([
         'gmail_thread_id' => $gmailThread->id,
         'message_id' => 'alma-message',
-        'from_header' => 'Alma Ducheyne <alma@example.test>',
+        'from_header' => 'Alma Dragon❤ <alma@example.test>',
         'to_header' => 'Odinn <odinn@example.test>',
         'subject' => 'Birthday',
         'body_plain' => 'Kære Odinn. Kh Alma',
@@ -164,7 +164,7 @@ it('uses curation files so later important people are not starved by old source 
 
     $outputPath = base_path('storage/framework/testing/personal-memory-pack/curated');
     File::ensureDirectoryExists($outputPath);
-    File::put($outputPath.'/curated-people.md', "# Curated\n\n### Alma Ducheyne\n\nAliases:\n\n- Alma\n- Alma Ducheyne\n");
+    File::put($outputPath.'/curated-people.md', "# Curated\n\n### Alma Ducheyne / Alma Dragon\n\nAliases:\n\n- Alma\n- Alma Dragon❤\n- Alma Ducheyne\n");
     File::put($outputPath.'/ignore-people.md', "# Ignore\n\n- Best Replica Shop\n");
 
     Artisan::call('huginn:personal-memory-pack', [
@@ -177,6 +177,10 @@ it('uses curation files so later important people are not starved by old source 
     expect($timeline)->toContain('gmail_messages:alma-message');
     expect($timeline)->toContain('gmail_messages:recent-base-message');
     expect(str_contains($timeline, 'old-spam-1'))->toBeFalse();
+    $people = File::get($outputPath.'/people.md');
+
+    expect($people)->toContain('Alma Ducheyne');
+    expect(str_contains($people, 'Alma Dragon❤'))->toBeFalse();
 
     $rows = personalMemoryPackJsonlRows($outputPath.'/search/documents.jsonl');
 

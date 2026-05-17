@@ -70,7 +70,7 @@ class BuildPersonalMemoryPackAction
     }
 
     /**
-     * @param  array{curated:list<string>, ignored:list<string>}  $curation
+     * @param  array{curated:list<string>, ignored:list<string>, canonical_people:array<string, string>}  $curation
      * @return Collection<int, PersonalMemoryPackItem>
      */
     private function collectItems(array $curation): Collection
@@ -85,6 +85,7 @@ class BuildPersonalMemoryPackAction
             ->concat($this->curatedItems($curation['curated']))
             ->unique('id')
             ->filter(fn (PersonalMemoryPackItem $item): bool => $this->passesCuration($item, $curation))
+            ->map(fn (PersonalMemoryPackItem $item): PersonalMemoryPackItem => $this->canonicalizePeople($item, $curation['canonical_people']))
             ->sortBy([
                 ['occurredAt', 'asc'],
                 ['id', 'asc'],
@@ -733,30 +734,47 @@ class BuildPersonalMemoryPackAction
     }
 
     /**
-     * @return array{curated:list<string>, ignored:list<string>}
+     * @return array{curated:list<string>, ignored:list<string>, canonical_people:array<string, string>}
      */
     private function readCuration(string $outputPath): array
     {
+        $curated = $this->readCuratedPeople($outputPath.'/curated-people.md');
+
         return [
-            'curated' => $this->readAliasBlocks($outputPath.'/curated-people.md'),
+            'curated' => $curated['aliases'],
+            'canonical_people' => $curated['canonical_people'],
             'ignored' => $this->readIgnoredPeople($outputPath.'/ignore-people.md'),
         ];
     }
 
     /**
-     * @return list<string>
+     * @return array{aliases:list<string>, canonical_people:array<string, string>}
      */
-    private function readAliasBlocks(string $path): array
+    private function readCuratedPeople(string $path): array
     {
         if (! File::exists($path)) {
-            return [];
+            return ['aliases' => [], 'canonical_people' => []];
         }
 
         $aliases = [];
+        $canonicalPeople = [];
         $inAliases = false;
+        $canonicalPerson = '';
 
         foreach (explode("\n", File::get($path)) as $line) {
             $trimmed = trim($line);
+
+            if (str_starts_with($trimmed, '### ')) {
+                $canonicalPerson = $this->canonicalPersonName(substr($trimmed, 4));
+                $inAliases = false;
+
+                if ($canonicalPerson !== '') {
+                    $aliases[] = $canonicalPerson;
+                    $canonicalPeople[$this->normalized($canonicalPerson)] = $canonicalPerson;
+                }
+
+                continue;
+            }
 
             if ($trimmed === 'Aliases:') {
                 $inAliases = true;
@@ -773,11 +791,24 @@ class BuildPersonalMemoryPackAction
             }
 
             if ($inAliases && str_starts_with($trimmed, '- ')) {
-                $aliases[] = trim(substr($trimmed, 2));
+                $alias = trim(substr($trimmed, 2));
+                $aliases[] = $alias;
+
+                if ($canonicalPerson !== '') {
+                    $canonicalPeople[$this->normalized($alias)] = $canonicalPerson;
+                }
             }
         }
 
-        return $this->cleanAliases($aliases);
+        return [
+            'aliases' => $this->cleanAliases($aliases),
+            'canonical_people' => $canonicalPeople,
+        ];
+    }
+
+    private function canonicalPersonName(string $heading): string
+    {
+        return trim(explode('/', $heading, 2)[0]);
     }
 
     /**
@@ -817,7 +848,7 @@ class BuildPersonalMemoryPackAction
     }
 
     /**
-     * @param  array{curated:list<string>, ignored:list<string>}  $curation
+     * @param  array{curated:list<string>, ignored:list<string>, canonical_people:array<string, string>}  $curation
      */
     private function passesCuration(PersonalMemoryPackItem $item, array $curation): bool
     {
@@ -840,6 +871,36 @@ class BuildPersonalMemoryPackAction
         }
 
         return false;
+    }
+
+    /**
+     * @param  array<string, string>  $canonicalPeople
+     */
+    private function canonicalizePeople(PersonalMemoryPackItem $item, array $canonicalPeople): PersonalMemoryPackItem
+    {
+        if ($canonicalPeople === [] || $item->people === []) {
+            return $item;
+        }
+
+        $people = array_values(collect($item->people)
+            ->map(fn (string $person): string => $canonicalPeople[$this->normalized($person)] ?? $person)
+            ->unique()
+            ->values()
+            ->all());
+
+        return new PersonalMemoryPackItem(
+            id: $item->id,
+            type: $item->type,
+            title: $item->title,
+            body: $item->body,
+            occurredAt: $item->occurredAt,
+            people: $people,
+            topics: $item->topics,
+            confidence: $item->confidence,
+            sensitive: $item->sensitive,
+            sourceRefs: $item->sourceRefs,
+            markdownFile: $item->markdownFile,
+        );
     }
 
     private function matchesAlias(PersonalMemoryPackItem $item, string $alias): bool
