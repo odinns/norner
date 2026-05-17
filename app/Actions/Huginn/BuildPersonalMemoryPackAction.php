@@ -193,7 +193,9 @@ class BuildPersonalMemoryPackAction
                     sourceRefs: ['chatgpt_messages:'.$message->message_id],
                     markdownFile: 'timeline.md',
                 );
-            });
+            })
+            ->filter(fn (PersonalMemoryPackItem $item): bool => $item->body !== '')
+            ->values();
     }
 
     /**

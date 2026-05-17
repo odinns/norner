@@ -92,6 +92,7 @@ it('writes to a requested path and can include meilisearch jsonl files', functio
             'markdown_file',
         ]);
         expect($row['source_refs'])->not->toBeEmpty();
+        expect($row['body'])->not->toBe('');
     }
     expect(collect($rows)->pluck('id')->all())->toBe(collect($rows)->pluck('id')->unique()->values()->all());
 });
@@ -223,6 +224,14 @@ function createPersonalMemoryPackEvidence(): array
         'part_index' => 0,
         'part_type' => 'text',
         'text_part' => 'Make Norner useful as an evidence substrate.',
+    ]);
+    ChatGptMessage::query()->create([
+        'chatgpt_conversation_id' => $chatGptConversation->id,
+        'chatgpt_node_id' => $chatGptNode->id,
+        'message_id' => 'chatgpt-empty-msg',
+        'author_role' => 'user',
+        'content_type' => 'text',
+        'source_create_time' => 1_775_123_700,
     ]);
 
     $linkedinArchive = LinkedinArchive::query()->create([
