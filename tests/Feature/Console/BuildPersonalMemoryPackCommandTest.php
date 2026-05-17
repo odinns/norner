@@ -10,6 +10,8 @@ use App\Models\ChatGptConversation;
 use App\Models\ChatGptMessage;
 use App\Models\ChatGptMessagePart;
 use App\Models\ChatGptNode;
+use App\Models\ContactAlias;
+use App\Models\ContactPerson;
 use App\Models\FacebookArchive;
 use App\Models\FacebookMessage;
 use App\Models\FacebookPerson;
@@ -189,6 +191,61 @@ it('uses curation files so later important people are not starved by old source 
     expect($sourceRefs)->toContain('gmail_messages:alma-message');
     expect($sourceRefs)->toContain('gmail_messages:recent-base-message');
     expect(in_array('gmail_messages:old-spam-1', $sourceRefs, true))->toBeFalse();
+});
+
+it('uses imported contacts to normalize standalone phone number people', function (): void {
+    $contactsDatabase = createAddressBookFixtureDatabase('personal-memory-pack-contacts', [[
+        'first_name' => 'Alma',
+        'last_name' => 'Ducheyne',
+        'organization' => null,
+        'phones' => ['+45 25 30 34 58'],
+        'emails' => ['alma@example.test'],
+    ]]);
+
+    Artisan::call('import:contacts', [
+        'source' => $contactsDatabase,
+    ]);
+
+    $person = ContactPerson::query()->firstOrFail();
+    expect($person->display_name)->toBe('Alma Ducheyne');
+    expect(ContactAlias::query()->where('alias_type', 'phone')->where('normalized_value', '4525303458')->exists())->toBeTrue();
+
+    $conversation = AppleMessagesConversation::query()->create([
+        'conversation_key' => 'alma-phone-conversation',
+        'display_name' => '+4525303458',
+    ]);
+    $sender = AppleMessagesParticipant::query()->create([
+        'identifier' => '+4525303458',
+        'display_name' => null,
+    ]);
+    AppleMessagesMessage::query()->create([
+        'apple_messages_conversation_id' => $conversation->id,
+        'sender_participant_id' => $sender->id,
+        'canonical_key' => 'alma-phone-message',
+        'sent_at' => '2014-05-15 09:00:00',
+        'from_me' => false,
+        'text_body' => 'Phone-only message from Alma.',
+    ]);
+
+    $outputPath = base_path('storage/framework/testing/personal-memory-pack/contacts');
+    File::ensureDirectoryExists($outputPath);
+    File::put($outputPath.'/curated-people.md', "# Curated\n\n### Alma Ducheyne / Alma Dragon\n\nAliases:\n\n- Alma Ducheyne\n");
+
+    Artisan::call('huginn:personal-memory-pack', [
+        '--path' => $outputPath,
+        '--jsonl' => true,
+    ]);
+
+    $people = File::get($outputPath.'/people.md');
+    $relationshipArcs = File::get($outputPath.'/relationship-arcs.md');
+    $rows = personalMemoryPackJsonlRows($outputPath.'/search/documents.jsonl');
+
+    expect($people)->toContain('Alma Ducheyne');
+    expect($relationshipArcs)->toContain('Alma Ducheyne');
+    expect(str_contains($people, '+4525303458'))->toBeFalse();
+    expect(str_contains($relationshipArcs, '+4525303458'))->toBeFalse();
+    expect(collect($rows)->pluck('people')->flatten()->contains('Alma Ducheyne'))->toBeTrue();
+    expect(collect($rows)->pluck('people')->flatten()->contains('+4525303458'))->toBeFalse();
 });
 
 it('does not read local personal context files while building the pack', function (): void {

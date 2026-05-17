@@ -18,6 +18,12 @@ return [
                 'local-path',
             ],
         ],
+        'contacts' => [
+            'importer_key' => 'contacts',
+            'access_modes' => [
+                'database',
+            ],
+        ],
         'facebook' => [
             'importer_key' => 'facebook',
             'access_modes' => [

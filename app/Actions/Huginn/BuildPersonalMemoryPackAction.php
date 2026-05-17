@@ -6,6 +6,7 @@ namespace App\Actions\Huginn;
 
 use App\Models\AppleMessagesMessage;
 use App\Models\ChatGptMessage;
+use App\Models\ContactAlias;
 use App\Models\FacebookMessage;
 use App\Models\GmailMessage;
 use App\Models\LinkedinPosition;
@@ -70,7 +71,7 @@ class BuildPersonalMemoryPackAction
     }
 
     /**
-     * @param  array{curated:list<string>, ignored:list<string>, canonical_people:array<string, string>}  $curation
+     * @param  array{curated:list<string>, ignored:list<string>, canonical_people:array<string, string>, contact_people:array<string, string>}  $curation
      * @return Collection<int, PersonalMemoryPackItem>
      */
     private function collectItems(array $curation): Collection
@@ -84,8 +85,8 @@ class BuildPersonalMemoryPackAction
             ->concat($this->mediaItems())
             ->concat($this->curatedItems($curation['curated']))
             ->unique('id')
+            ->map(fn (PersonalMemoryPackItem $item): PersonalMemoryPackItem => $this->canonicalizePeople($item, $curation['canonical_people'], $curation['contact_people']))
             ->filter(fn (PersonalMemoryPackItem $item): bool => $this->passesCuration($item, $curation))
-            ->map(fn (PersonalMemoryPackItem $item): PersonalMemoryPackItem => $this->canonicalizePeople($item, $curation['canonical_people']))
             ->sortBy([
                 ['occurredAt', 'asc'],
                 ['id', 'asc'],
@@ -734,7 +735,7 @@ class BuildPersonalMemoryPackAction
     }
 
     /**
-     * @return array{curated:list<string>, ignored:list<string>, canonical_people:array<string, string>}
+     * @return array{curated:list<string>, ignored:list<string>, canonical_people:array<string, string>, contact_people:array<string, string>}
      */
     private function readCuration(string $outputPath): array
     {
@@ -743,6 +744,7 @@ class BuildPersonalMemoryPackAction
         return [
             'curated' => $curated['aliases'],
             'canonical_people' => $curated['canonical_people'],
+            'contact_people' => $this->readContactPeople(),
             'ignored' => $this->readIgnoredPeople($outputPath.'/ignore-people.md'),
         ];
     }
@@ -848,7 +850,7 @@ class BuildPersonalMemoryPackAction
     }
 
     /**
-     * @param  array{curated:list<string>, ignored:list<string>, canonical_people:array<string, string>}  $curation
+     * @param  array{curated:list<string>, ignored:list<string>, canonical_people:array<string, string>, contact_people:array<string, string>}  $curation
      */
     private function passesCuration(PersonalMemoryPackItem $item, array $curation): bool
     {
@@ -875,15 +877,16 @@ class BuildPersonalMemoryPackAction
 
     /**
      * @param  array<string, string>  $canonicalPeople
+     * @param  array<string, string>  $contactPeople
      */
-    private function canonicalizePeople(PersonalMemoryPackItem $item, array $canonicalPeople): PersonalMemoryPackItem
+    private function canonicalizePeople(PersonalMemoryPackItem $item, array $canonicalPeople, array $contactPeople): PersonalMemoryPackItem
     {
-        if ($canonicalPeople === [] || $item->people === []) {
+        if (($canonicalPeople === [] && $contactPeople === []) || $item->people === []) {
             return $item;
         }
 
         $people = array_values(collect($item->people)
-            ->map(fn (string $person): string => $canonicalPeople[$this->normalized($person)] ?? $person)
+            ->map(fn (string $person): string => $this->canonicalPerson($person, $canonicalPeople, $contactPeople))
             ->unique()
             ->values()
             ->all());
@@ -901,6 +904,110 @@ class BuildPersonalMemoryPackAction
             sourceRefs: $item->sourceRefs,
             markdownFile: $item->markdownFile,
         );
+    }
+
+    /**
+     * @param  array<string, string>  $canonicalPeople
+     * @param  array<string, string>  $contactPeople
+     */
+    private function canonicalPerson(string $person, array $canonicalPeople, array $contactPeople): string
+    {
+        $normalized = $this->normalized($person);
+
+        if (array_key_exists($normalized, $canonicalPeople)) {
+            return $canonicalPeople[$normalized];
+        }
+
+        foreach ($this->contactLookupKeys($person) as $key) {
+            if (array_key_exists($key, $contactPeople)) {
+                $contactPerson = $contactPeople[$key];
+
+                return $canonicalPeople[$this->normalized($contactPerson)] ?? $contactPerson;
+            }
+        }
+
+        return $person;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function readContactPeople(): array
+    {
+        $people = [];
+
+        ContactAlias::query()
+            ->with('person')
+            ->whereIn('alias_type', ['email', 'phone', 'name'])
+            ->get()
+            ->each(function (ContactAlias $alias) use (&$people): void {
+                $person = $alias->person->display_name;
+
+                if ($alias->alias_type === 'phone') {
+                    $people['phone:'.$alias->normalized_value] = $person;
+
+                    return;
+                }
+
+                if ($alias->alias_type === 'email') {
+                    $people['email:'.$alias->normalized_value] = $person;
+
+                    return;
+                }
+
+                $people[$this->normalized($alias->value)] = $person;
+            });
+
+        return $people;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function contactLookupKeys(string $person): array
+    {
+        $keys = [];
+        $phone = $this->normalizePhoneIdentifier($person);
+
+        if ($phone !== null) {
+            $keys[] = 'phone:'.$phone;
+        }
+
+        $email = $this->normalizeEmailIdentifier($person);
+
+        if ($email !== null) {
+            $keys[] = 'email:'.$email;
+        }
+
+        return $keys;
+    }
+
+    private function normalizePhoneIdentifier(string $value): ?string
+    {
+        $digits = preg_replace('/\D+/', '', $value);
+
+        if (! is_string($digits) || $digits === '') {
+            return null;
+        }
+
+        if (str_starts_with($digits, '0045')) {
+            $digits = substr($digits, 2);
+        } elseif (strlen($digits) === 8) {
+            $digits = '45'.$digits;
+        }
+
+        return $digits;
+    }
+
+    private function normalizeEmailIdentifier(string $value): ?string
+    {
+        $trimmed = trim($value, " \t\n\r\0\x0B<>");
+
+        if (! str_contains($trimmed, '@')) {
+            return null;
+        }
+
+        return strtolower($trimmed);
     }
 
     private function matchesAlias(PersonalMemoryPackItem $item, string $alias): bool
