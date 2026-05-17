@@ -1,0 +1,751 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Norner Design System</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --primary: #29231a;
+      --secondary: #5f5448;
+      --tertiary: #276f86;
+      --neutral: #f7f4ed;
+      --surface: #fffdf8;
+      --surface-strong: #f1e5d1;
+      --line: #d8cbb7;
+      --line-soft: #e8ded0;
+      --quiet: #7b6e5f;
+      --accent: #7b4f19;
+      --danger: #b84a35;
+      --shadow: 0 18px 48px rgba(82, 65, 39, 0.12);
+      --max: 1160px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, #fbf8f1 0%, var(--neutral) 42%, #f4efe5 100%);
+      color: var(--primary);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    code {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    }
+
+    .shell {
+      width: min(var(--max), calc(100% - 2rem));
+      margin: 0 auto;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      border-bottom: 1px solid var(--line-soft);
+      background: rgba(247, 244, 237, 0.94);
+      backdrop-filter: blur(16px);
+    }
+
+    .topbar {
+      display: flex;
+      min-height: 68px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      min-width: 0;
+      align-items: center;
+      gap: 0.75rem;
+      font-weight: 850;
+      text-decoration: none;
+    }
+
+    .mark {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border: 1px solid rgba(39, 111, 134, 0.28);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--tertiary);
+      font-weight: 900;
+    }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem;
+      justify-content: flex-end;
+    }
+
+    nav a {
+      border-radius: 6px;
+      padding: 0.5rem 0.65rem;
+      color: var(--secondary);
+      font-size: 0.88rem;
+      font-weight: 750;
+      text-decoration: none;
+    }
+
+    nav a:hover,
+    nav a:focus-visible {
+      background: rgba(39, 111, 134, 0.1);
+      color: var(--primary);
+      outline: none;
+    }
+
+    main {
+      padding-bottom: 5rem;
+    }
+
+    .hero {
+      display: grid;
+      min-height: 62vh;
+      padding: 5rem 0 4rem;
+      grid-template-columns: minmax(0, 1fr) minmax(18rem, 0.52fr);
+      gap: 3rem;
+      align-items: center;
+    }
+
+    .kicker,
+    .label {
+      margin: 0 0 0.75rem;
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 850;
+      letter-spacing: 0.12em;
+      line-height: 1.1;
+      text-transform: uppercase;
+    }
+
+    h1,
+    h2,
+    h3,
+    p,
+    li {
+      overflow-wrap: anywhere;
+    }
+
+    h1,
+    h2,
+    h3 {
+      margin: 0;
+      letter-spacing: 0;
+    }
+
+    h1 {
+      max-width: 13ch;
+      font-size: clamp(2.8rem, 7vw, 5rem);
+      line-height: 1.02;
+    }
+
+    h2 {
+      max-width: 16ch;
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.05;
+    }
+
+    h3 {
+      font-size: 1rem;
+      line-height: 1.18;
+    }
+
+    p {
+      margin: 0;
+      color: var(--secondary);
+      line-height: 1.65;
+    }
+
+    .lede {
+      max-width: 42rem;
+      margin-top: 1.25rem;
+      font-size: 1.12rem;
+      line-height: 1.72;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+    }
+
+    .button {
+      display: inline-flex;
+      min-height: 44px;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0.7rem 1rem;
+      font-size: 0.94rem;
+      font-weight: 850;
+      text-decoration: none;
+      transition: transform 160ms ease, outline-color 160ms ease, background 160ms ease;
+    }
+
+    .button:hover,
+    .button:focus-visible {
+      transform: translateY(-1px);
+      outline: 2px solid rgba(39, 111, 134, 0.28);
+      outline-offset: 2px;
+    }
+
+    .button-primary {
+      border-color: rgba(39, 111, 134, 0.34);
+      background: var(--tertiary);
+      color: var(--surface);
+    }
+
+    .button-secondary {
+      background: rgba(255, 253, 248, 0.88);
+      color: var(--primary);
+    }
+
+    .run-panel {
+      border: 1px solid rgba(39, 111, 134, 0.22);
+      border-radius: 8px;
+      padding: 1rem;
+      background: linear-gradient(180deg, rgba(39, 111, 134, 0.08), rgba(255, 253, 248, 0.96));
+      box-shadow: var(--shadow);
+    }
+
+    .run-panel header {
+      position: static;
+      display: flex;
+      margin: -1rem -1rem 1rem;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      border-bottom: 1px solid rgba(39, 111, 134, 0.16);
+      border-radius: 8px 8px 0 0;
+      padding: 0.85rem 1rem;
+      background: rgba(255, 253, 248, 0.56);
+      backdrop-filter: none;
+    }
+
+    .status {
+      display: inline-flex;
+      min-height: 26px;
+      align-items: center;
+      border: 1px solid rgba(39, 111, 134, 0.22);
+      border-radius: 999px;
+      padding: 0.22rem 0.55rem;
+      background: var(--surface);
+      color: var(--tertiary);
+      font-size: 0.76rem;
+      font-weight: 850;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.7rem;
+    }
+
+    .metric {
+      border: 1px solid var(--line-soft);
+      border-radius: 8px;
+      padding: 0.85rem;
+      background: rgba(255, 253, 248, 0.72);
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 1.35rem;
+      line-height: 1.1;
+    }
+
+    .metric span {
+      display: block;
+      margin-top: 0.25rem;
+      color: var(--quiet);
+      font-size: 0.78rem;
+      font-weight: 750;
+    }
+
+    section {
+      padding: 5rem 0 0;
+    }
+
+    .section-head {
+      display: grid;
+      max-width: 760px;
+      gap: 1rem;
+      margin-bottom: 1.6rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .card {
+      border: 1px solid var(--line-soft);
+      border-radius: 8px;
+      padding: 1rem;
+      background: rgba(255, 253, 248, 0.9);
+    }
+
+    .card p {
+      margin-top: 0.6rem;
+      font-size: 0.95rem;
+    }
+
+    .swatches {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.85rem;
+    }
+
+    .swatch {
+      overflow: hidden;
+      border: 1px solid var(--line-soft);
+      border-radius: 8px;
+      background: var(--surface);
+    }
+
+    .swatch-color {
+      min-height: 90px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .swatch-body {
+      padding: 0.75rem;
+    }
+
+    .swatch-body strong,
+    .swatch-body code {
+      display: block;
+    }
+
+    .swatch-body code {
+      margin-top: 0.25rem;
+      color: var(--quiet);
+      font-size: 0.78rem;
+    }
+
+    .type-scale {
+      display: grid;
+      gap: 0.8rem;
+    }
+
+    .type-row {
+      display: grid;
+      grid-template-columns: 10rem minmax(0, 1fr);
+      gap: 1rem;
+      align-items: baseline;
+      border-bottom: 1px solid var(--line-soft);
+      padding-bottom: 0.8rem;
+    }
+
+    .type-row:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .type-name {
+      color: var(--quiet);
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .sample-display {
+      font-size: clamp(2.4rem, 5vw, 4.5rem);
+      font-weight: 850;
+      line-height: 1.02;
+    }
+
+    .sample-lg {
+      font-size: clamp(1.8rem, 3vw, 3rem);
+      font-weight: 850;
+      line-height: 1.05;
+    }
+
+    .sample-body {
+      color: var(--secondary);
+      font-size: 1rem;
+      line-height: 1.62;
+    }
+
+    .sample-label {
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 850;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .component-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+      gap: 1rem;
+      align-items: start;
+    }
+
+    .field {
+      display: grid;
+      gap: 0.4rem;
+      margin-top: 1rem;
+    }
+
+    label {
+      color: var(--primary);
+      font-size: 0.86rem;
+      font-weight: 800;
+    }
+
+    input {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 0.75rem;
+      background: var(--surface);
+      color: var(--primary);
+      font: inherit;
+    }
+
+    input:focus {
+      border-color: rgba(39, 111, 134, 0.54);
+      outline: 3px solid rgba(39, 111, 134, 0.16);
+    }
+
+    .table {
+      overflow: hidden;
+      border: 1px solid var(--line-soft);
+      border-radius: 8px;
+      background: var(--surface);
+    }
+
+    .table-row {
+      display: grid;
+      grid-template-columns: 1fr 0.58fr 0.5fr;
+      gap: 1rem;
+      border-bottom: 1px solid var(--line-soft);
+      padding: 0.8rem 0.9rem;
+      align-items: center;
+    }
+
+    .table-row:last-child {
+      border-bottom: 0;
+    }
+
+    .table-head {
+      background: var(--surface-strong);
+      color: var(--primary);
+      font-size: 0.78rem;
+      font-weight: 850;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .table-row span {
+      color: var(--secondary);
+      font-size: 0.9rem;
+    }
+
+    .callout {
+      border-left: 4px solid var(--danger);
+      padding: 1rem 1.1rem;
+      background: var(--surface-strong);
+    }
+
+    .do-dont {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    ul {
+      margin: 0;
+      padding-left: 1.1rem;
+      color: var(--secondary);
+      line-height: 1.7;
+    }
+
+    footer {
+      margin-top: 5rem;
+      border-top: 1px solid var(--line-soft);
+      padding: 2rem 0;
+      color: var(--quiet);
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 860px) {
+      .topbar,
+      .hero,
+      .component-grid,
+      .do-dont {
+        grid-template-columns: 1fr;
+      }
+
+      .topbar {
+        display: grid;
+        padding: 0.9rem 0;
+      }
+
+      nav {
+        justify-content: start;
+      }
+
+      .hero {
+        min-height: auto;
+        padding-top: 3rem;
+      }
+
+      .grid,
+      .metric-grid,
+      .swatches {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .type-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .grid,
+      .metric-grid,
+      .swatches {
+        grid-template-columns: 1fr;
+      }
+
+      .table-row {
+        grid-template-columns: 1fr;
+        gap: 0.3rem;
+      }
+    }
+
+    @media print {
+      header,
+      .hero-actions {
+        display: none;
+      }
+
+      body {
+        background: white;
+      }
+
+      section,
+      .hero {
+        break-inside: avoid;
+        padding: 2rem 0 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="shell topbar">
+      <a class="brand" href="#">
+        <span class="mark">N</span>
+        <span>Norner Design System</span>
+      </a>
+      <nav aria-label="Design system sections">
+        <a href="#colors">Colors</a>
+        <a href="#type">Type</a>
+        <a href="#components">Components</a>
+        <a href="#rules">Rules</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="shell hero">
+      <div>
+        <p class="kicker">Local-first evidence UI</p>
+        <h1>Warm paper. Ink. Source truth first.</h1>
+        <p class="lede">Norner’s interface should feel like a careful research bench: dense enough for real archive work, calm enough for long sessions, and allergic to generic AI glitter.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="../DESIGN.md">Open DESIGN.md</a>
+          <a class="button button-secondary" href="#components">View components</a>
+        </div>
+      </div>
+      <aside class="run-panel" aria-label="Example import run panel">
+        <header>
+          <strong>Gmail import</strong>
+          <span class="status">reviewed</span>
+        </header>
+        <div class="metric-grid">
+          <div class="metric">
+            <strong>842</strong>
+            <span>messages</span>
+          </div>
+          <div class="metric">
+            <strong>17</strong>
+            <span>threads</span>
+          </div>
+          <div class="metric">
+            <strong>3</strong>
+            <span>artifacts</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="scope">Accepted scope</label>
+          <input id="scope" value="from:someone after:2019/01/01" readonly>
+        </div>
+      </aside>
+    </div>
+
+    <section id="colors" class="shell">
+      <div class="section-head">
+        <p class="label">Colors</p>
+        <h2>Restraint with one useful signal.</h2>
+        <p>Most screens should be paper, ink, border, metadata, and one blue-green action. Rust exists for warnings and contradictions, not decoration.</p>
+      </div>
+      <div class="swatches">
+        <div class="swatch"><div class="swatch-color" style="background:#29231a"></div><div class="swatch-body"><strong>Primary</strong><code>#29231A</code></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#5f5448"></div><div class="swatch-body"><strong>Secondary</strong><code>#5F5448</code></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#276f86"></div><div class="swatch-body"><strong>Tertiary</strong><code>#276F86</code></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#f7f4ed"></div><div class="swatch-body"><strong>Neutral</strong><code>#F7F4ED</code></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#fffdf8"></div><div class="swatch-body"><strong>Surface</strong><code>#FFFDF8</code></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#f1e5d1"></div><div class="swatch-body"><strong>Surface Strong</strong><code>#F1E5D1</code></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#7b4f19"></div><div class="swatch-body"><strong>Accent</strong><code>#7B4F19</code></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#b84a35"></div><div class="swatch-body"><strong>Danger</strong><code>#B84A35</code></div></div>
+      </div>
+    </section>
+
+    <section id="type" class="shell">
+      <div class="section-head">
+        <p class="label">Typography</p>
+        <h2>Plain, sturdy, readable.</h2>
+        <p>Inter carries the UI. Monospace is reserved for paths, commands, ids, and provenance refs. No theatrical type tricks.</p>
+      </div>
+      <div class="card type-scale">
+        <div class="type-row">
+          <span class="type-name">headline-display</span>
+          <span class="sample-display">Evidence before interpretation.</span>
+        </div>
+        <div class="type-row">
+          <span class="type-name">headline-lg</span>
+          <span class="sample-lg">Imported source material</span>
+        </div>
+        <div class="type-row">
+          <span class="type-name">body-md</span>
+          <span class="sample-body">Claims need source support. Contradictions are surfaced, not sanded into agreeable mush.</span>
+        </div>
+        <div class="type-row">
+          <span class="type-name">label-caps</span>
+          <span class="sample-label">Run artifact</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="components" class="shell">
+      <div class="section-head">
+        <p class="label">Components</p>
+        <h2>Operational first. Pretty second.</h2>
+        <p>Controls should make source boundaries, review state, and next actions obvious. The UI can have taste without smearing jam on every surface.</p>
+      </div>
+      <div class="component-grid">
+        <div class="card">
+          <h3>Actions and fields</h3>
+          <p>Primary actions use the signal color. Everything else earns quieter styling.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#">Build handoff</a>
+            <a class="button button-secondary" href="#">Inspect run</a>
+          </div>
+          <div class="field">
+            <label for="artifact">Artifact path</label>
+            <input id="artifact" value="data/reviews/gmail/run-123.json" readonly>
+          </div>
+        </div>
+        <div class="table" role="table" aria-label="Source table example">
+          <div class="table-row table-head" role="row">
+            <span>Source</span>
+            <span>Status</span>
+            <span>Rows</span>
+          </div>
+          <div class="table-row" role="row">
+            <strong>ChatGPT export</strong>
+            <span>imported</span>
+            <span>1,204</span>
+          </div>
+          <div class="table-row" role="row">
+            <strong>Apple Messages</strong>
+            <span>partial</span>
+            <span>38,912</span>
+          </div>
+          <div class="table-row" role="row">
+            <strong>Wayback</strong>
+            <span>generated</span>
+            <span>226</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="shell">
+      <div class="grid">
+        <article class="card">
+          <p class="label">Card</p>
+          <h3>Source handoff</h3>
+          <p>Use cards for bounded summary objects: source, run, counts, artifact, review state.</p>
+        </article>
+        <article class="card">
+          <p class="label">Status</p>
+          <h3><span class="status">partial</span></h3>
+          <p>Status tags are literal and short. They should not become a confetti system.</p>
+        </article>
+        <article class="callout">
+          <p class="label">Boundary warning</p>
+          <h3>Generated output is not source truth.</h3>
+          <p>Mimir publishes views. It does not get to own the evidence.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="rules" class="shell">
+      <div class="section-head">
+        <p class="label">Rules</p>
+        <h2>Do the useful thing first.</h2>
+      </div>
+      <div class="do-dont">
+        <div class="card">
+          <h3>Do</h3>
+          <ul>
+            <li>Make provenance visible wherever claims appear.</li>
+            <li>Use readable tables for operational screens.</li>
+            <li>Keep Mimir warmer and more spacious than admin UI.</li>
+            <li>Use danger for contradictions and destructive actions.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Don't</h3>
+          <ul>
+            <li>Use gradient mush or generic AI sparkle language.</li>
+            <li>Hide contradictions behind polished prose.</li>
+            <li>Turn every repeated object into a decorative card.</li>
+            <li>Use the signal color for every clickable thing.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="shell">Source: <code>DESIGN.md</code>. This page is a specimen, not the authority.</div>
+  </footer>
+</body>
+</html>
