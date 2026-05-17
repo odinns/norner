@@ -7,7 +7,7 @@
     "licenseUrl": "https://github.com/odinns/norner/blob/main/LICENSE",
     "tagline": "Turn personal archives into traceable memory.",
     "description": "Norner imports personal source archives into MySQL, keeps evidence attached, and produces bounded handoffs for biography, search, and AI-assisted synthesis.",
-    "assetVersion": "20260507g",
+    "assetVersion": "20260517a",
     "skin": "norner-light",
     "logo": {
       "mark": "assets/brand/norner-mark.svg",
@@ -56,7 +56,7 @@
         { "title": "Biography and timelines", "body": "Reconstruct projects, roles, places, relationships, correspondence, habits, public writing, and awkward little details that vanish inside export zips." },
         { "title": "Arcs and themes", "body": "Find long-running threads across mail, messages, posts, photos, health records, Wayback pages, and old databases without pretending one source tells the whole story." },
         { "title": "Persona and voice", "body": "Feed Huginn with supported observations about preferences, working style, recurring behaviors, language, and tone. No generic trait soup." },
-        { "title": "Search and review", "body": "Inspect cross-source matches, build focused Gmail evidence bundles, and hand a model bounded context instead of dumping a whole private life into a prompt." }
+        { "title": "Search and review", "body": "Inspect cross-source matches, build focused Gmail evidence bundles, generate a personal memory pack, and hand a model bounded context instead of dumping a whole private life into a prompt." }
       ]
     },
     {
@@ -99,7 +99,7 @@
       "title": "Runtime memory with receipts.",
       "body": "Huginn adapts the LLM-WIKI runtime pattern for Norner. It keeps a durable working memory surface for source summaries, concepts, decisions, self/persona/voice pages, annotations, Q&A outputs, and wiki health checks.",
       "items": [
-        { "title": "What it builds", "body": "Source summaries, reusable concept notes, decision records, supported Q&A pages, annotation cleanup summaries, contradiction lists, and persona or voice pages." },
+        { "title": "What it builds", "body": "Source summaries, reusable concept notes, decision records, supported Q&A pages, annotation cleanup summaries, contradiction lists, persona or voice pages, and the deterministic personal memory pack." },
         { "title": "How it calibrates", "body": "It processes annotations before synthesis: wrong claims get removed, vague claims get rewritten or deleted, kept claims stay, and missing notes become gaps until evidence supports them." },
         { "title": "What it refuses", "body": "Huginn deletes generic trait sludge, unsupported persona claims, personality-test truthiness, flattering contradiction cleanup, and any answer built from vibes instead of evidence." }
       ]
@@ -159,6 +159,7 @@
       { "title": "Preserve evidence", "body": "Keep attachments, media references, timestamps, participants, labels, URLs, and source-specific identifiers intact." },
       { "title": "Observe carefully", "body": "Write derived observations as their own layer, with the source record still visible underneath." },
       { "title": "Build handoffs", "body": "Produce bounded artifacts for source navigation, important evidence bundles, and biography candidate work." },
+      { "title": "Build review packs", "body": "Run `php artisan huginn:personal-memory-pack --jsonl` to write editable Markdown plus optional local Meilisearch JSONL without mixing it into canonical source search." },
       { "title": "Search and synthesize", "body": "Rebuild search documents and feed Muninn or Huginn work with evidence, not an undifferentiated text swamp." }
     ]
   },

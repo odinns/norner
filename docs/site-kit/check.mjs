@@ -64,6 +64,10 @@ const run = async () => {
   assert(html.includes('Muninn reads bounded Norner evidence and turns it into biography-facing structure.'), 'Muninn detail section is present.');
   assert(html.includes('Huginn adapts the LLM-WIKI runtime pattern for Norner.'), 'Huginn detail section is present.');
   assert(html.includes('Mimir turns supported outputs into static presentation layers.'), 'Mimir detail section is present.');
+  assert(html.includes('generate a personal memory pack'), 'Use cases mention the personal memory pack.');
+  assert(html.includes('deterministic personal memory pack'), 'Huginn section mentions the deterministic memory pack.');
+  assert(html.includes('php artisan huginn:personal-memory-pack --jsonl'), 'Pipeline includes the memory pack command.');
+  assert(html.includes('without mixing it into canonical source search'), 'Site preserves the memory pack search boundary.');
   assert(html.includes('unsupported story smoothing'), 'Muninn guardrail copy is present.');
   assert(html.includes('generic trait sludge'), 'Huginn guardrail copy is present.');
   assert(html.includes('presentation is not source truth'), 'Mimir guardrail copy is present.');

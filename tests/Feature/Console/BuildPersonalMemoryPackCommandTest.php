@@ -1,0 +1,343 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Models\AppleMessagesConversation;
+use App\Models\AppleMessagesMessage;
+use App\Models\AppleMessagesParticipant;
+use App\Models\ChatGptArchive;
+use App\Models\ChatGptConversation;
+use App\Models\ChatGptMessage;
+use App\Models\ChatGptMessagePart;
+use App\Models\ChatGptNode;
+use App\Models\FacebookArchive;
+use App\Models\FacebookMessage;
+use App\Models\FacebookPerson;
+use App\Models\FacebookThread;
+use App\Models\GmailAccount;
+use App\Models\GmailMessage;
+use App\Models\GmailThread;
+use App\Models\LinkedinArchive;
+use App\Models\LinkedinPosition;
+use App\Models\MediaFile;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\File;
+
+uses(RefreshDatabase::class);
+
+beforeEach(function (): void {
+    cleanupPersonalMemoryPackTestFiles();
+});
+
+afterEach(function (): void {
+    cleanupPersonalMemoryPackTestFiles();
+});
+
+it('builds the default markdown personal memory pack from imported database evidence', function (): void {
+    $refs = createPersonalMemoryPackEvidence();
+
+    Artisan::call('huginn:personal-memory-pack');
+
+    $basePath = base_path('data/reviews/personal-memory-pack');
+
+    expect(Artisan::output())->toContain('Personal memory pack ready');
+    expect(File::exists($basePath.'/README.md'))->toBeTrue();
+    expect(File::exists($basePath.'/timeline.md'))->toBeTrue();
+    expect(File::exists($basePath.'/people.md'))->toBeTrue();
+    expect(File::exists($basePath.'/relationship-arcs.md'))->toBeTrue();
+    expect(File::exists($basePath.'/projects-and-work.md'))->toBeTrue();
+    expect(File::exists($basePath.'/open-questions.md'))->toBeTrue();
+    expect(File::exists($basePath.'/source-map.md'))->toBeTrue();
+
+    expect(File::get($basePath.'/timeline.md'))
+        ->toContain('gmail_messages:gmail-msg-1')
+        ->toContain($refs['apple_message'])
+        ->toContain($refs['facebook_message'])
+        ->toContain('chatgpt_messages:chatgpt-msg-1');
+    expect(File::get($basePath.'/projects-and-work.md'))->toContain($refs['linkedin_position']);
+    expect(File::get($basePath.'/source-map.md'))->toContain($refs['media_file']);
+});
+
+it('writes to a requested path and can include meilisearch jsonl files', function (): void {
+    createPersonalMemoryPackEvidence();
+    $outputPath = base_path('storage/framework/testing/personal-memory-pack/custom');
+
+    Artisan::call('huginn:personal-memory-pack', [
+        '--path' => $outputPath,
+        '--jsonl' => true,
+    ]);
+
+    expect(File::exists($outputPath.'/README.md'))->toBeTrue();
+    expect(File::exists($outputPath.'/search/documents.jsonl'))->toBeTrue();
+    expect(File::exists($outputPath.'/search/index-settings.json'))->toBeTrue();
+    expect(File::exists($outputPath.'/search/README.md'))->toBeTrue();
+    expect(File::get($outputPath.'/search/index-settings.json'))->not->toContain('primaryKey');
+
+    $rows = personalMemoryPackJsonlRows($outputPath.'/search/documents.jsonl');
+
+    expect($rows)->not->toBeEmpty();
+    foreach ($rows as $row) {
+        expect($row)->toHaveKeys([
+            'id',
+            'type',
+            'title',
+            'body',
+            'occurred_at',
+            'people',
+            'topics',
+            'confidence',
+            'sensitive',
+            'source_refs',
+            'markdown_file',
+        ]);
+        expect($row['source_refs'])->not->toBeEmpty();
+    }
+    expect(collect($rows)->pluck('id')->all())->toBe(collect($rows)->pluck('id')->unique()->values()->all());
+});
+
+it('writes review scaffolding and an empty valid jsonl file when no sources exist', function (): void {
+    $outputPath = base_path('storage/framework/testing/personal-memory-pack/empty');
+
+    Artisan::call('huginn:personal-memory-pack', [
+        '--path' => $outputPath,
+        '--jsonl' => true,
+    ]);
+
+    expect(File::exists($outputPath.'/source-map.md'))->toBeTrue();
+    expect(File::exists($outputPath.'/open-questions.md'))->toBeTrue();
+    expect(File::exists($outputPath.'/search/documents.jsonl'))->toBeTrue();
+    expect(File::get($outputPath.'/search/documents.jsonl'))->toBe('');
+    expect(File::get($outputPath.'/open-questions.md'))->toContain('No imported evidence rows were available');
+});
+
+it('does not read local personal context files while building the pack', function (): void {
+    File::partialMock()
+        ->shouldNotReceive('get')
+        ->with('/Users/odinn/.codex/Sofie.md');
+
+    Artisan::call('huginn:personal-memory-pack', [
+        '--path' => base_path('storage/framework/testing/personal-memory-pack/no-personal-context'),
+    ]);
+});
+
+function cleanupPersonalMemoryPackTestFiles(): void
+{
+    File::deleteDirectory(base_path('data/reviews/personal-memory-pack'));
+    File::deleteDirectory(base_path('storage/framework/testing/personal-memory-pack'));
+}
+
+/**
+ * @return array{apple_message:string, facebook_message:string, linkedin_position:string, media_file:string}
+ */
+function createPersonalMemoryPackEvidence(): array
+{
+    $gmailAccount = GmailAccount::query()->create([
+        'account_key' => 'gmail-account',
+        'account_email' => 'odinn@example.test',
+        'display_name' => 'Odinn',
+        'access_mode' => 'fixture',
+    ]);
+    $gmailThread = GmailThread::query()->create([
+        'gmail_account_id' => $gmailAccount->id,
+        'thread_id' => 'thread-1',
+        'snippet' => 'Planning a useful project with Sofie.',
+    ]);
+    GmailMessage::query()->create([
+        'gmail_thread_id' => $gmailThread->id,
+        'message_id' => 'gmail-msg-1',
+        'from_header' => 'Sofie <sofie@example.test>',
+        'to_header' => 'Odinn <odinn@example.test>',
+        'subject' => 'Garden plan',
+        'snippet' => 'The garden plan moved forward.',
+        'body_plain' => 'The garden plan moved forward with a clear task list.',
+        'message_received_at' => '2026-04-01 10:00:00',
+    ]);
+
+    $appleConversation = AppleMessagesConversation::query()->create([
+        'conversation_key' => 'apple-conversation',
+        'display_name' => 'Sofie',
+    ]);
+    $appleSender = AppleMessagesParticipant::query()->create([
+        'identifier' => 'sofie@example.test',
+        'display_name' => 'Sofie',
+    ]);
+    $appleMessage = AppleMessagesMessage::query()->create([
+        'apple_messages_conversation_id' => $appleConversation->id,
+        'sender_participant_id' => $appleSender->id,
+        'canonical_key' => 'apple-message-1',
+        'sent_at' => '2026-04-02 11:00:00',
+        'from_me' => false,
+        'text_body' => 'Remember the print deadline.',
+    ]);
+
+    $facebookArchive = FacebookArchive::query()->create([
+        'source_key' => 'facebook-archive',
+        'source_locator' => 'facebook.zip',
+        'access_mode' => 'fixture',
+    ]);
+    $facebookPerson = FacebookPerson::query()->create([
+        'person_key' => 'facebook-sofie',
+        'display_name' => 'Sofie',
+    ]);
+    $facebookThread = FacebookThread::query()->create([
+        'facebook_archive_id' => $facebookArchive->id,
+        'thread_key' => 'facebook-thread',
+        'category' => 'inbox',
+        'title' => 'Sofie',
+        'message_count' => 1,
+    ]);
+    $facebookMessage = FacebookMessage::query()->create([
+        'facebook_thread_id' => $facebookThread->id,
+        'sender_facebook_person_id' => $facebookPerson->id,
+        'canonical_key' => 'facebook-message-1',
+        'timestamp_ms' => 1_775_120_400_000,
+        'sent_at' => '2026-04-03 12:00:00',
+        'content' => 'Birthday logistics need decisions.',
+    ]);
+
+    $chatGptArchive = ChatGptArchive::query()->create([
+        'archive_key' => 'chatgpt-archive',
+        'source_locator' => 'conversations.json',
+        'source_file' => 'conversations.json',
+    ]);
+    $chatGptConversation = ChatGptConversation::query()->create([
+        'chatgpt_archive_id' => $chatGptArchive->id,
+        'conversation_id' => 'conversation-1',
+        'title' => 'Norner planning',
+    ]);
+    $chatGptNode = ChatGptNode::query()->create([
+        'chatgpt_conversation_id' => $chatGptConversation->id,
+        'node_id' => 'node-1',
+    ]);
+    $chatGptMessage = ChatGptMessage::query()->create([
+        'chatgpt_conversation_id' => $chatGptConversation->id,
+        'chatgpt_node_id' => $chatGptNode->id,
+        'message_id' => 'chatgpt-msg-1',
+        'author_role' => 'user',
+        'content_type' => 'text',
+        'source_create_time' => 1_775_123_600,
+    ]);
+    ChatGptMessagePart::query()->create([
+        'chatgpt_message_id' => $chatGptMessage->id,
+        'part_index' => 0,
+        'part_type' => 'text',
+        'text_part' => 'Make Norner useful as an evidence substrate.',
+    ]);
+
+    $linkedinArchive = LinkedinArchive::query()->create([
+        'archive_key' => 'linkedin-archive',
+        'source_locator' => 'linkedin.zip',
+        'access_mode' => 'fixture',
+    ]);
+    $linkedinPosition = LinkedinPosition::query()->create([
+        'first_seen_linkedin_archive_id' => $linkedinArchive->id,
+        'canonical_key' => 'linkedin-position-1',
+        'company_name' => 'Moxso',
+        'title' => 'Senior Engineer',
+        'description' => 'Built Laravel systems and evidence workflows.',
+        'started_on' => '2024-01-01 00:00:00',
+    ]);
+
+    $mediaFile = MediaFile::query()->create([
+        'source_file_id' => 123,
+        'volume_label' => 'Archive',
+        'directory_full_path' => '/Photos/Garden',
+        'event_label' => 'Allotment garden',
+        'event_date' => '2026-04-04',
+        'basename' => 'garden-plan.jpg',
+        'extension' => 'jpg',
+        'normalized_file_type' => 'image',
+    ]);
+
+    return [
+        'apple_message' => 'apple_messages_messages:'.$appleMessage->id,
+        'facebook_message' => 'facebook_messages:'.$facebookMessage->id,
+        'linkedin_position' => 'linkedin_positions:'.$linkedinPosition->id,
+        'media_file' => 'media_files:'.$mediaFile->id,
+    ];
+}
+
+/**
+ * @return list<array{id:string, type:string, title:string, body:string, occurred_at:string|null, people:list<string>, topics:list<string>, confidence:string, sensitive:bool, source_refs:list<string>, markdown_file:string}>
+ */
+function personalMemoryPackJsonlRows(string $path): array
+{
+    $rows = [];
+
+    foreach (array_filter(explode("\n", File::get($path))) as $line) {
+        $decoded = json_decode($line, true, flags: JSON_THROW_ON_ERROR);
+
+        if (! is_array($decoded)) {
+            throw new RuntimeException('JSONL row did not decode to an object.');
+        }
+
+        $rows[] = personalMemoryPackJsonlRow($decoded);
+    }
+
+    return $rows;
+}
+
+/**
+ * @param  array<mixed>  $decoded
+ * @return array{id:string, type:string, title:string, body:string, occurred_at:string|null, people:list<string>, topics:list<string>, confidence:string, sensitive:bool, source_refs:list<string>, markdown_file:string}
+ */
+function personalMemoryPackJsonlRow(array $decoded): array
+{
+    $id = $decoded['id'] ?? null;
+    $type = $decoded['type'] ?? null;
+    $title = $decoded['title'] ?? null;
+    $body = $decoded['body'] ?? null;
+    $occurredAt = $decoded['occurred_at'] ?? null;
+    $people = $decoded['people'] ?? null;
+    $topics = $decoded['topics'] ?? null;
+    $confidence = $decoded['confidence'] ?? null;
+    $sensitive = $decoded['sensitive'] ?? null;
+    $sourceRefs = $decoded['source_refs'] ?? null;
+    $markdownFile = $decoded['markdown_file'] ?? null;
+
+    foreach ([
+        'id' => $id,
+        'type' => $type,
+        'title' => $title,
+        'body' => $body,
+        'confidence' => $confidence,
+        'markdown_file' => $markdownFile,
+    ] as $key => $value) {
+        if (! is_string($value)) {
+            throw new RuntimeException("JSONL row has invalid [{$key}].");
+        }
+    }
+
+    if (! is_string($occurredAt) && $occurredAt !== null) {
+        throw new RuntimeException('JSONL row has invalid [occurred_at].');
+    }
+
+    if (! is_bool($sensitive)) {
+        throw new RuntimeException('JSONL row has invalid [sensitive].');
+    }
+
+    foreach ([
+        'people' => $people,
+        'topics' => $topics,
+        'source_refs' => $sourceRefs,
+    ] as $key => $value) {
+        if (! is_array($value) || array_filter($value, fn (mixed $item): bool => ! is_string($item)) !== []) {
+            throw new RuntimeException("JSONL row has invalid [{$key}].");
+        }
+    }
+
+    return [
+        'id' => $id,
+        'type' => $type,
+        'title' => $title,
+        'body' => $body,
+        'occurred_at' => $occurredAt,
+        'people' => array_values($people),
+        'topics' => array_values($topics),
+        'confidence' => $confidence,
+        'sensitive' => $sensitive,
+        'source_refs' => array_values($sourceRefs),
+        'markdown_file' => $markdownFile,
+    ];
+}

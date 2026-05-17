@@ -50,6 +50,7 @@ Norner is already useful for private evidence work:
 - Preserve provenance: source paths, run records, source ids, timestamps, and attachment references.
 - Build bounded handoffs from canonical rows so later biography tooling can work from a known slice.
 - Build Gmail important-mail evidence bundles for focused review.
+- Build a personal memory pack from imported evidence for Markdown review and optional local Meilisearch ingestion.
 - Rebuild search documents and inspect cross-source matches with Meilisearch.
 - Use Gmail query scopes to isolate eras, correspondents, projects, or messy little correspondence knots.
 - Compare signals across sources: a LinkedIn role, Gmail thread, Facebook message, photo directory, ChatGPT conversation, and Wayback page can all become evidence in the same local system.
@@ -138,6 +139,15 @@ php artisan evidence:gmail-important --run-id=123
 NORNER_GMAIL_CREDENTIALS=data/sources/gmail/credentials.json php artisan gmail:triage-important --window="last 14 days"
 ```
 
+Generate an editable personal memory pack:
+
+```bash
+php artisan huginn:personal-memory-pack --jsonl
+php artisan huginn:personal-memory-pack --path=~/Projects/ash/memory
+```
+
+The default output is `data/reviews/personal-memory-pack/`. See [docs/personal-memory-pack.md](docs/personal-memory-pack.md).
+
 Wayback imports are bounded by host, prefix, or exact URL:
 
 ```bash
@@ -166,6 +176,7 @@ Short version:
 - [docs/source-archives.md](docs/source-archives.md): how to obtain source archives.
 - [docs/gmail-access.md](docs/gmail-access.md): Gmail OAuth setup and import flow.
 - [docs/operator-workflow.md](docs/operator-workflow.md): Gmail-first evidence bundle review workflow.
+- [docs/personal-memory-pack.md](docs/personal-memory-pack.md): deterministic Huginn memory-pack output and local-search import notes.
 - [docs/handoff-explainer.md](docs/handoff-explainer.md): what source handoffs are and why they exist.
 
 ## Safety

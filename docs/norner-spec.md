@@ -160,6 +160,7 @@ Responsible for:
 - persona and voice pages
 - thematic clusters
 - evolving self-models
+- deterministic personal memory review packs
 
 Principles:
 
@@ -167,6 +168,7 @@ Principles:
 - outputs must be evidence-supported
 - synthesis across sources is expected
 - Huginn must not overwrite Muninn's factual boundary
+- review packs are generated artifacts, not canonical source search
 - generic trait sludge is deleted, not polished
 
 ### Judgment Records
@@ -280,7 +282,7 @@ This layer turns useful accumulated judgment into queryable derived state while 
 
 ### 7. Huginn Processing
 
-Huginn applies the LLM-WIKI runtime pattern to evidence-supported source summaries, decisions, persona and voice observations, Q&A outputs, annotations, and health checks.
+Huginn applies the LLM-WIKI runtime pattern to evidence-supported source summaries, decisions, persona and voice observations, Q&A outputs, annotations, health checks, and generated review artifacts such as the personal memory pack.
 
 This layer comes after the evidence contracts are solid enough to keep interpretation honest.
 
