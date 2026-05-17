@@ -430,9 +430,49 @@ class BuildPersonalMemoryPackAction
      */
     private function relationshipArcsMarkdown(Collection $items): string
     {
-        $communicationItems = $items->where('type', 'communication');
+        $arcs = $items
+            ->where('type', 'communication')
+            ->flatMap(function (PersonalMemoryPackItem $item): array {
+                return collect($item->people)
+                    ->map(fn (string $person): array => [
+                        'person' => $person,
+                        'occurredAt' => $item->occurredAt,
+                        'sourceRefs' => $item->sourceRefs,
+                    ])
+                    ->all();
+            })
+            ->groupBy('person')
+            ->sortKeys();
 
-        return $this->itemMarkdown('Relationship Arcs', $communicationItems);
+        $lines = ['# Relationship Arcs', ''];
+
+        if ($arcs->isEmpty()) {
+            $lines[] = 'No communication evidence with detected people was available.';
+            $lines[] = '';
+
+            return implode("\n", $lines);
+        }
+
+        foreach ($arcs as $person => $entries) {
+            $dates = $entries
+                ->pluck('occurredAt')
+                ->filter(fn (?string $date): bool => is_string($date) && $date !== '')
+                ->sort()
+                ->values();
+            $sourceRefs = $entries
+                ->flatMap(fn (array $entry): array => $entry['sourceRefs'])
+                ->unique()
+                ->values();
+
+            $lines[] = '## '.$person;
+            $lines[] = '';
+            $lines[] = '- Evidence items: '.$entries->count();
+            $lines[] = '- Date range: '.($dates->first() ?? 'unknown').' to '.($dates->last() ?? 'unknown');
+            $lines[] = '- Source refs: '.$sourceRefs->take(20)->implode(', ').($sourceRefs->count() > 20 ? ', ...' : '');
+            $lines[] = '';
+        }
+
+        return implode("\n", $lines);
     }
 
     /**

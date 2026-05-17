@@ -57,6 +57,13 @@ it('builds the default markdown personal memory pack from imported database evid
         ->toContain('chatgpt_messages:chatgpt-msg-1');
     expect(File::get($basePath.'/projects-and-work.md'))->toContain($refs['linkedin_position']);
     expect(File::get($basePath.'/source-map.md'))->toContain($refs['media_file']);
+
+    $relationshipArcs = File::get($basePath.'/relationship-arcs.md');
+
+    expect($relationshipArcs)
+        ->toContain('gmail_messages:gmail-msg-1')
+        ->toContain($refs['apple_message']);
+    expect(str_contains($relationshipArcs, 'The garden plan moved forward with a clear task list.'))->toBeFalse();
 });
 
 it('writes to a requested path and can include meilisearch jsonl files', function (): void {
