@@ -20,6 +20,7 @@ use App\Models\IdentitySourceIdentity;
 use App\Models\LinkedinArchive;
 use App\Models\LinkedinConnection;
 use App\Models\LinkedinPerson;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 
@@ -41,6 +42,15 @@ it('discovers source identities and merge candidates idempotently from communica
         ->and(IdentitySourceIdentity::query()->where('source_type', 'contacts')->where('display_label', 'Alma Ducheyne')->exists())->toBeTrue()
         ->and(IdentitySourceIdentity::query()->where('source_type', 'gmail')->where('display_label', 'Alma Ducheyne')->exists())->toBeTrue()
         ->and(IdentitySourceIdentity::query()->where('source_type', 'linkedin')->where('display_label', 'Alma Ducheyne')->exists())->toBeTrue();
+
+    $facebook = IdentitySourceIdentity::query()->where('source_type', 'facebook')->firstOrFail();
+    $appleMessages = IdentitySourceIdentity::query()->where('source_type', 'apple_messages')->firstOrFail();
+    $gmail = IdentitySourceIdentity::query()->where('source_type', 'gmail')->firstOrFail();
+
+    expect($facebook->source_metadata['evidence_counts']['messages'] ?? null)->toBe(1)
+        ->and($facebook->source_metadata['last_interaction_at'] ?? null)->toBe('2026-01-02T10:20:00+00:00')
+        ->and($appleMessages->source_metadata['last_interaction_at'] ?? null)->toBe('2026-02-03T11:30:00+00:00')
+        ->and($gmail->source_metadata['last_interaction_at'] ?? null)->toBe('2026-03-04T12:40:00+00:00');
 
     $phoneCandidate = IdentityMergeCandidate::query()
         ->where('reason', 'exact-phone')
@@ -64,6 +74,17 @@ it('does not turn contacts-only rows into review candidates', function (): void 
 
     expect(IdentitySourceIdentity::query()->count())->toBe(0)
         ->and(IdentityMergeCandidate::query()->count())->toBe(0);
+});
+
+it('does not create exact phone candidates from junk-short phone keys', function (): void {
+    createApplePhoneEvidence('3');
+    createApplePhoneEvidence('3Kontakt');
+    createContactEvidence('Three Support', '3', null);
+
+    Artisan::call('people:discover');
+
+    expect(IdentityMergeCandidate::query()->where('reason', 'exact-phone')->exists())->toBeFalse()
+        ->and(IdentityMergeCandidate::query()->where('reason', 'display-name')->exists())->toBeFalse();
 });
 
 it('keeps rejected and ignored candidates from reappearing as pending', function (): void {
@@ -103,6 +124,7 @@ function createFacebookIdentityEvidence(string $displayName): void
         'sender_facebook_person_id' => $person->id,
         'canonical_key' => 'fb-message-'.md5($displayName),
         'timestamp_ms' => 1,
+        'sent_at' => CarbonImmutable::parse('2026-01-02 10:20:00', 'UTC'),
         'content' => 'hello',
     ]);
 }
@@ -121,6 +143,7 @@ function createApplePhoneEvidence(string $phone): void
         'apple_messages_conversation_id' => $conversation->id,
         'sender_participant_id' => $participant->id,
         'canonical_key' => 'apple-message-'.md5($phone),
+        'sent_at' => CarbonImmutable::parse('2026-02-03 11:30:00', 'UTC'),
         'from_me' => false,
         'text_body' => 'hello',
     ]);
@@ -170,6 +193,7 @@ function createGmailIdentityEvidence(string $fromHeader): void
         'message_id' => 'gmail-message-1',
         'from_header' => $fromHeader,
         'to_header' => 'Odinn <odinn@example.test>',
+        'message_received_at' => CarbonImmutable::parse('2026-03-04 12:40:00', 'UTC'),
         'subject' => 'hello',
     ]);
 }

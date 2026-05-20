@@ -178,6 +178,40 @@ If you keep multiple exports:
 php artisan import:chatgpt data/sources/chatgpt --glob="*/conversations*.json"
 ```
 
+## Codex CLI
+
+Codex CLI history is local app state, not a provider archive.
+
+Current source root:
+
+```text
+~/.codex
+```
+
+V1 imports only:
+
+- `state_5.sqlite`
+- `history.jsonl`
+- `sessions/**/*.jsonl`
+
+Excluded from V1:
+
+- `logs_2.sqlite`
+- `log/`
+- auth files
+- cache files
+- generated images
+- shell snapshots
+- any other runtime spill
+
+Import:
+
+```bash
+php artisan import:codex ~/.codex
+```
+
+The importer stores thread metadata, prompt history, and transcript manifests. It keeps session transcripts as referenced local files with hashes and counts, not flattened text soup.
+
 ## Gmail
 
 Norner's implemented Gmail path uses the Gmail API, not Google Takeout MBOX.

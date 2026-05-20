@@ -1,0 +1,775 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Norner Import Flow Report</title>
+  <meta name="description" content="A diagrammed report showing how Norner source imports become canonical evidence, identity review, search, handoffs, and review outputs.">
+  <link rel="icon" href="site/assets/brand/favicon.svg" type="image/svg+xml">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1f1b16;
+      --muted: #6f675d;
+      --paper: #fffdf8;
+      --soft: #f3efe6;
+      --line: #d8cfc0;
+      --blue: #276f86;
+      --blue-soft: #e6f1f4;
+      --red: #b84a35;
+      --red-soft: #f8e9e4;
+      --gold: #7b4f19;
+      --gold-soft: #f5ead9;
+      --green: #426f45;
+      --green-soft: #e8f1e7;
+      --shadow: 0 18px 45px rgba(47, 37, 23, .08);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--blue); text-decoration-thickness: .08em; text-underline-offset: .18em; }
+
+    .shell { max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+
+    header {
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(180deg, #fffdf8 0%, #f7f2e8 100%);
+    }
+
+    .hero { padding: 52px 0 34px; }
+
+    .eyebrow {
+      color: var(--red);
+      font-size: .78rem;
+      font-weight: 800;
+      letter-spacing: .08em;
+      margin: 0 0 12px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      font-size: clamp(2.2rem, 5vw, 5rem);
+      letter-spacing: 0;
+      line-height: .98;
+      margin: 0;
+      max-width: 940px;
+      text-wrap: balance;
+    }
+
+    .lede {
+      color: var(--muted);
+      font-size: 1.1rem;
+      max-width: 760px;
+      margin: 22px 0 0;
+    }
+
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 0 0 28px;
+    }
+
+    .nav a {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--ink);
+      padding: 8px 13px;
+      text-decoration: none;
+      background: rgba(255, 253, 248, .72);
+    }
+
+    main { padding: 34px 0 64px; }
+
+    section { margin: 0 0 34px; }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(220px, 320px);
+      gap: 28px;
+      align-items: end;
+      margin-bottom: 18px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: clamp(1.55rem, 3vw, 2.4rem);
+      line-height: 1.05;
+      text-wrap: balance;
+    }
+
+    .section-note { color: var(--muted); margin: 0; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+
+    .card h3 { margin: 0 0 8px; font-size: 1rem; }
+    .card p { margin: 0; color: var(--muted); }
+
+    .diagram {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: var(--shadow);
+      padding: 18px;
+      overflow-x: auto;
+    }
+
+    .diagram svg {
+      display: block;
+      width: 100%;
+      min-width: 900px;
+      height: auto;
+    }
+
+    .node rect {
+      rx: 8;
+      fill: #fff;
+      stroke: var(--line);
+      stroke-width: 1.2;
+    }
+
+    .node.primary rect { fill: var(--blue-soft); stroke: var(--blue); }
+    .node.derived rect { fill: var(--gold-soft); stroke: var(--gold); }
+    .node.review rect { fill: var(--green-soft); stroke: var(--green); }
+    .node.output rect { fill: var(--red-soft); stroke: var(--red); }
+
+    .node-title {
+      font-size: 15px;
+      font-weight: 800;
+      fill: var(--ink);
+    }
+
+    .node-copy {
+      font-size: 12px;
+      fill: var(--muted);
+    }
+
+    .arrow {
+      stroke: #6f675d;
+      stroke-width: 1.6;
+      fill: none;
+      marker-end: url(#arrow);
+    }
+
+    .arrow.strong { stroke: var(--blue); stroke-width: 2.1; }
+    .arrow.review { stroke: var(--green); }
+    .arrow.output { stroke: var(--red); }
+
+    .lane-label {
+      font-size: 12px;
+      font-weight: 800;
+      fill: var(--muted);
+      letter-spacing: .05em;
+      text-transform: uppercase;
+    }
+
+    .table-wrap {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #fff;
+      box-shadow: var(--shadow);
+    }
+
+    table { width: 100%; border-collapse: collapse; }
+
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--soft);
+      font-size: .78rem;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    code {
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      background: var(--soft);
+      padding: .08rem .28rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: .88em;
+    }
+
+    .callout {
+      border-left: 5px solid var(--red);
+      border-radius: 8px;
+      background: var(--red-soft);
+      padding: 16px 18px;
+      color: #4b281f;
+    }
+
+    .callout strong { color: var(--ink); }
+
+    .split {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 14px;
+    }
+
+    ul.clean { margin: 0; padding-left: 1.2rem; color: var(--muted); }
+    ul.clean li + li { margin-top: 6px; }
+
+    footer {
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      padding: 24px 0 36px;
+    }
+
+    @media (max-width: 860px) {
+      .section-head,
+      .grid,
+      .split { grid-template-columns: 1fr; }
+      .shell { padding: 0 18px; }
+      .hero { padding-top: 34px; }
+    }
+
+    @media print {
+      body { background: #fff; }
+      .nav { display: none; }
+      .card, .diagram, .table-wrap { box-shadow: none; break-inside: avoid; }
+      section { break-inside: avoid; }
+      a { color: inherit; text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="shell hero">
+      <p class="eyebrow">Norner architecture report</p>
+      <h1>From raw archive to traceable memory.</h1>
+      <p class="lede">This report shows how Norner moves data from source import into canonical MySQL truth, then into derived search, identity review, evidence handoffs, Huginn review packs, and Mimir-ready presentation outputs.</p>
+    </div>
+    <nav class="shell nav" aria-label="Report navigation">
+      <a href="#lifecycle">Lifecycle</a>
+      <a href="#import">Import internals</a>
+      <a href="#identity">Identity</a>
+      <a href="#outputs">Outputs</a>
+      <a href="#commands">Commands</a>
+      <a href="#guardrails">Guardrails</a>
+    </nav>
+  </header>
+
+  <main class="shell">
+    <section id="lifecycle">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Whole-system flow</p>
+          <h2>The canonical path is narrow on purpose.</h2>
+        </div>
+        <p class="section-note">Imports write source truth. Everything after that is derived, reviewable, or presentational. This is the bit that keeps the system from becoming a private-data smoothie.</p>
+      </div>
+
+      <div class="diagram" aria-label="Norner lifecycle diagram">
+        <svg viewBox="0 0 1180 420" role="img">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor"></path>
+            </marker>
+          </defs>
+
+          <text x="30" y="34" class="lane-label">Input boundary</text>
+          <text x="310" y="34" class="lane-label">Canonical store</text>
+          <text x="610" y="34" class="lane-label">Derived work</text>
+          <text x="910" y="34" class="lane-label">Review and publishing</text>
+
+          <g class="node primary" transform="translate(30 70)">
+            <rect width="210" height="88"></rect>
+            <text x="18" y="30" class="node-title">Raw sources</text>
+            <text x="18" y="53" class="node-copy">Exports, APIs, databases,</text>
+            <text x="18" y="70" class="node-copy">archives, local paths</text>
+          </g>
+
+          <g class="node primary" transform="translate(310 70)">
+            <rect width="230" height="88"></rect>
+            <text x="18" y="30" class="node-title">Intake records</text>
+            <text x="18" y="53" class="node-copy">source_type, locator, scope,</text>
+            <text x="18" y="70" class="node-copy">review manifest</text>
+          </g>
+
+          <g class="node primary" transform="translate(610 70)">
+            <rect width="230" height="88"></rect>
+            <text x="18" y="30" class="node-title">Source importers</text>
+            <text x="18" y="53" class="node-copy">one command/action per source,</text>
+            <text x="18" y="70" class="node-copy">idempotent writes</text>
+          </g>
+
+          <g class="node primary" transform="translate(910 70)">
+            <rect width="230" height="88"></rect>
+            <text x="18" y="30" class="node-title">Canonical MySQL</text>
+            <text x="18" y="53" class="node-copy">source-prefixed tables plus</text>
+            <text x="18" y="70" class="node-copy">runs, events, artifacts</text>
+          </g>
+
+          <path class="arrow strong" d="M240 114 H300"></path>
+          <path class="arrow strong" d="M540 114 H600"></path>
+          <path class="arrow strong" d="M840 114 H900"></path>
+
+          <g class="node derived" transform="translate(190 235)">
+            <rect width="220" height="94"></rect>
+            <text x="18" y="30" class="node-title">Search projection</text>
+            <text x="18" y="53" class="node-copy">search_documents and Scout</text>
+            <text x="18" y="70" class="node-copy">can be rebuilt</text>
+          </g>
+
+          <g class="node derived" transform="translate(470 235)">
+            <rect width="220" height="94"></rect>
+            <text x="18" y="30" class="node-title">Source handoffs</text>
+            <text x="18" y="53" class="node-copy">bounded compile contracts</text>
+            <text x="18" y="70" class="node-copy">over canonical rows</text>
+          </g>
+
+          <g class="node review" transform="translate(750 235)">
+            <rect width="220" height="94"></rect>
+            <text x="18" y="30" class="node-title">Identity review</text>
+            <text x="18" y="53" class="node-copy">People, Source Identities,</text>
+            <text x="18" y="70" class="node-copy">aliases, merge candidates</text>
+          </g>
+
+          <g class="node output" transform="translate(1010 235)">
+            <rect width="140" height="94"></rect>
+            <text x="18" y="30" class="node-title">Outputs</text>
+            <text x="18" y="53" class="node-copy">Muninn, Huginn,</text>
+            <text x="18" y="70" class="node-copy">Mimir views</text>
+          </g>
+
+          <path class="arrow" d="M1025 158 C1025 205 300 185 300 228"></path>
+          <path class="arrow" d="M1025 158 C1025 205 580 185 580 228"></path>
+          <path class="arrow review" d="M1025 158 C1025 205 860 185 860 228"></path>
+          <path class="arrow output" d="M970 282 H1000"></path>
+        </svg>
+      </div>
+    </section>
+
+    <section id="import">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Import internals</p>
+          <h2>Importers normalize evidence. They do not interpret lives.</h2>
+        </div>
+        <p class="section-note">The importer layer is intentionally boring: accept a bounded source, normalize its rows, preserve source ids and timestamps, record the run, and stop.</p>
+      </div>
+
+      <div class="diagram" aria-label="Importer internals diagram">
+        <svg viewBox="0 0 1180 470" role="img">
+          <defs>
+            <marker id="arrow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor"></path>
+            </marker>
+          </defs>
+
+          <g class="node primary" transform="translate(40 60)">
+            <rect width="250" height="92"></rect>
+            <text x="18" y="30" class="node-title">Import command</text>
+            <text x="18" y="53" class="node-copy">php artisan import:facebook</text>
+            <text x="18" y="70" class="node-copy">or another source command</text>
+          </g>
+
+          <g class="node primary" transform="translate(360 60)">
+            <rect width="250" height="92"></rect>
+            <text x="18" y="30" class="node-title">Record intake</text>
+            <text x="18" y="53" class="node-copy">source locator, access mode,</text>
+            <text x="18" y="70" class="node-copy">scope snapshot, options</text>
+          </g>
+
+          <g class="node primary" transform="translate(680 60)">
+            <rect width="250" height="92"></rect>
+            <text x="18" y="30" class="node-title">Importer action</text>
+            <text x="18" y="53" class="node-copy">parse source-specific shape</text>
+            <text x="18" y="70" class="node-copy">with stable row identity</text>
+          </g>
+
+          <g class="node primary" transform="translate(40 240)">
+            <rect width="250" height="104"></rect>
+            <text x="18" y="30" class="node-title">Canonical rows</text>
+            <text x="18" y="53" class="node-copy">facebook_*, gmail_*,</text>
+            <text x="18" y="70" class="node-copy">linkedin_*, apple_messages_*</text>
+            <text x="18" y="87" class="node-copy">and other source prefixes</text>
+          </g>
+
+          <g class="node primary" transform="translate(360 240)">
+            <rect width="250" height="104"></rect>
+            <text x="18" y="30" class="node-title">Run ledger</text>
+            <text x="18" y="53" class="node-copy">runs, run_events,</text>
+            <text x="18" y="70" class="node-copy">run_artifacts, provenance</text>
+            <text x="18" y="87" class="node-copy">with idempotency keys</text>
+          </g>
+
+          <g class="node derived" transform="translate(680 240)">
+            <rect width="250" height="104"></rect>
+            <text x="18" y="30" class="node-title">Observation rows</text>
+            <text x="18" y="53" class="node-copy">source-set membership when</text>
+            <text x="18" y="70" class="node-copy">canonical rows can recur</text>
+            <text x="18" y="87" class="node-copy">across imports</text>
+          </g>
+
+          <g class="node derived" transform="translate(960 155)">
+            <rect width="180" height="104"></rect>
+            <text x="18" y="30" class="node-title">Handoff scope</text>
+            <text x="18" y="53" class="node-copy">row set, source-set ids,</text>
+            <text x="18" y="70" class="node-copy">owning run id, counts</text>
+          </g>
+
+          <path class="arrow strong" marker-end="url(#arrow2)" d="M290 106 H350"></path>
+          <path class="arrow strong" marker-end="url(#arrow2)" d="M610 106 H670"></path>
+          <path class="arrow strong" marker-end="url(#arrow2)" d="M805 152 C805 200 170 190 170 232"></path>
+          <path class="arrow" marker-end="url(#arrow2)" d="M805 152 C805 200 485 190 485 232"></path>
+          <path class="arrow" marker-end="url(#arrow2)" d="M805 152 C805 200 805 190 805 232"></path>
+          <path class="arrow" marker-end="url(#arrow2)" d="M930 292 C995 292 1010 265 1038 260"></path>
+        </svg>
+      </div>
+
+      <div class="grid" style="margin-top: 14px;">
+        <article class="card">
+          <h3>What gets imported</h3>
+          <p>Gmail, Facebook, LinkedIn, Instagram, Twitter, Apple Messages, Apple Health, Spotify, Wayback, ChatGPT, Contacts, media collections, and FidoNet all keep their own canonical table prefixes.</p>
+        </article>
+        <article class="card">
+          <h3>What gets recorded</h3>
+          <p>Every serious operation has a run record. Importers can attach events, artifacts, summaries, and provenance links without using logs as the only source of truth.</p>
+        </article>
+        <article class="card">
+          <h3>What does not happen</h3>
+          <p>Importers do not create biography conclusions, personality claims, or final people. They preserve evidence. The judgment can wait its turn.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="identity">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Identity layer</p>
+          <h2>People are curated. Source Identities are evidence.</h2>
+        </div>
+        <p class="section-note">The identity subsystem is derived truth. It lets relationship arcs resolve humans across Messenger, Apple Messages, Gmail, LinkedIn, and Contacts without mutating source tables.</p>
+      </div>
+
+      <div class="diagram" aria-label="Identity discovery and review diagram">
+        <svg viewBox="0 0 1180 470" role="img">
+          <defs>
+            <marker id="arrow3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor"></path>
+            </marker>
+          </defs>
+
+          <g class="node primary" transform="translate(40 70)">
+            <rect width="230" height="96"></rect>
+            <text x="18" y="30" class="node-title">Canonical source tables</text>
+            <text x="18" y="53" class="node-copy">facebook_people, gmail_messages,</text>
+            <text x="18" y="70" class="node-copy">apple_messages_participants,</text>
+            <text x="18" y="87" class="node-copy">linkedin_people, contacts</text>
+          </g>
+
+          <g class="node derived" transform="translate(340 70)">
+            <rect width="230" height="96"></rect>
+            <text x="18" y="30" class="node-title">people:discover</text>
+            <text x="18" y="53" class="node-copy">deterministic source identity</text>
+            <text x="18" y="70" class="node-copy">and candidate generation</text>
+          </g>
+
+          <g class="node derived" transform="translate(640 70)">
+            <rect width="230" height="96"></rect>
+            <text x="18" y="30" class="node-title">Source Identities</text>
+            <text x="18" y="53" class="node-copy">one channel's representation</text>
+            <text x="18" y="70" class="node-copy">with labels, refs, metadata</text>
+          </g>
+
+          <g class="node derived" transform="translate(930 70)">
+            <rect width="210" height="96"></rect>
+            <text x="18" y="30" class="node-title">Merge candidates</text>
+            <text x="18" y="53" class="node-copy">pending, accepted,</text>
+            <text x="18" y="70" class="node-copy">rejected, ignored</text>
+          </g>
+
+          <g class="node review" transform="translate(190 260)">
+            <rect width="250" height="104"></rect>
+            <text x="18" y="30" class="node-title">/identity Livewire UI</text>
+            <text x="18" y="53" class="node-copy">fast curation, notes, undo,</text>
+            <text x="18" y="70" class="node-copy">merge/reject/ignore, bundles,</text>
+            <text x="18" y="87" class="node-copy">immediate row disappearance</text>
+          </g>
+
+          <g class="node review" transform="translate(520 260)">
+            <rect width="250" height="104"></rect>
+            <text x="18" y="30" class="node-title">Person</text>
+            <text x="18" y="53" class="node-copy">curated real-world human</text>
+            <text x="18" y="70" class="node-copy">with aliases, notes, and</text>
+            <text x="18" y="87" class="node-copy">linked source identities</text>
+          </g>
+
+          <g class="node output" transform="translate(850 260)">
+            <rect width="250" height="104"></rect>
+            <text x="18" y="30" class="node-title">Resolved consumers</text>
+            <text x="18" y="53" class="node-copy">relationship arcs, memory pack,</text>
+            <text x="18" y="70" class="node-copy">people views, source refs kept</text>
+          </g>
+
+          <path class="arrow strong" marker-end="url(#arrow3)" d="M270 118 H330"></path>
+          <path class="arrow strong" marker-end="url(#arrow3)" d="M570 118 H630"></path>
+          <path class="arrow" marker-end="url(#arrow3)" d="M870 118 H920"></path>
+          <path class="arrow review" marker-end="url(#arrow3)" d="M1035 166 C1035 225 315 205 315 252"></path>
+          <path class="arrow review" marker-end="url(#arrow3)" d="M440 312 H510"></path>
+          <path class="arrow output" marker-end="url(#arrow3)" d="M770 312 H840"></path>
+        </svg>
+      </div>
+
+      <div class="split" style="margin-top: 14px;">
+        <article class="card">
+          <h3>Discovery rules</h3>
+          <ul class="clean">
+            <li>Messenger is the primary person discovery surface.</li>
+            <li>Apple Messages contributes participants and phone evidence.</li>
+            <li>Gmail contributes header-derived email identities.</li>
+            <li>LinkedIn contributes profiles, messages, connections, invitations, recommendations, and endorsements.</li>
+            <li>Contacts support matching when communication evidence exists. Contacts-only entries stay out of the main queue.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Review results</h3>
+          <ul class="clean">
+            <li>Accept creates or updates one <code>identity_people</code> row.</li>
+            <li>Accept links selected <code>identity_source_identities</code>.</li>
+            <li>Aliases can be source-derived or operator-curated.</li>
+            <li>Reject and ignore persist so discovery does not nag forever.</li>
+            <li>Detach removes source-derived aliases only; operator aliases survive.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section id="outputs">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Downstream outputs</p>
+          <h2>Derived output keeps receipts attached.</h2>
+        </div>
+        <p class="section-note">Search, handoffs, memory packs, and presentation pages are useful because they know where they came from. They are not allowed to become source truth by being prettier.</p>
+      </div>
+
+      <div class="diagram" aria-label="Output flow diagram">
+        <svg viewBox="0 0 1180 430" role="img">
+          <defs>
+            <marker id="arrow4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor"></path>
+            </marker>
+          </defs>
+
+          <g class="node primary" transform="translate(45 80)">
+            <rect width="230" height="92"></rect>
+            <text x="18" y="30" class="node-title">Canonical evidence</text>
+            <text x="18" y="53" class="node-copy">MySQL source tables plus</text>
+            <text x="18" y="70" class="node-copy">run and provenance records</text>
+          </g>
+
+          <g class="node derived" transform="translate(350 40)">
+            <rect width="230" height="92"></rect>
+            <text x="18" y="30" class="node-title">search:rebuild</text>
+            <text x="18" y="53" class="node-copy">disposable search_documents</text>
+            <text x="18" y="70" class="node-copy">and Scout import</text>
+          </g>
+
+          <g class="node derived" transform="translate(350 160)">
+            <rect width="230" height="92"></rect>
+            <text x="18" y="30" class="node-title">handoff:* commands</text>
+            <text x="18" y="53" class="node-copy">bounded source-page</text>
+            <text x="18" y="70" class="node-copy">compile contracts</text>
+          </g>
+
+          <g class="node review" transform="translate(350 280)">
+            <rect width="230" height="92"></rect>
+            <text x="18" y="30" class="node-title">Identity resolution</text>
+            <text x="18" y="53" class="node-copy">linked people first, then</text>
+            <text x="18" y="70" class="node-copy">source labels, then raw labels</text>
+          </g>
+
+          <g class="node output" transform="translate(680 40)">
+            <rect width="230" height="92"></rect>
+            <text x="18" y="30" class="node-title">Canonical search</text>
+            <text x="18" y="53" class="node-copy">source rows searchable</text>
+            <text x="18" y="70" class="node-copy">without synthesized sludge</text>
+          </g>
+
+          <g class="node output" transform="translate(680 160)">
+            <rect width="230" height="92"></rect>
+            <text x="18" y="30" class="node-title">Muninn work</text>
+            <text x="18" y="53" class="node-copy">timelines, arcs, evidence</text>
+            <text x="18" y="70" class="node-copy">bundles, source maps</text>
+          </g>
+
+          <g class="node output" transform="translate(680 280)">
+            <rect width="230" height="92"></rect>
+            <text x="18" y="30" class="node-title">Huginn memory pack</text>
+            <text x="18" y="53" class="node-copy">Markdown and optional JSONL</text>
+            <text x="18" y="70" class="node-copy">for local review search</text>
+          </g>
+
+          <g class="node output" transform="translate(985 160)">
+            <rect width="150" height="92"></rect>
+            <text x="18" y="30" class="node-title">Mimir</text>
+            <text x="18" y="53" class="node-copy">static views,</text>
+            <text x="18" y="70" class="node-copy">exhibits, reports</text>
+          </g>
+
+          <path class="arrow" marker-end="url(#arrow4)" d="M275 126 C310 126 310 86 340 86"></path>
+          <path class="arrow" marker-end="url(#arrow4)" d="M275 126 H340"></path>
+          <path class="arrow review" marker-end="url(#arrow4)" d="M275 126 C310 126 310 326 340 326"></path>
+          <path class="arrow output" marker-end="url(#arrow4)" d="M580 86 H670"></path>
+          <path class="arrow output" marker-end="url(#arrow4)" d="M580 206 H670"></path>
+          <path class="arrow output" marker-end="url(#arrow4)" d="M580 326 H670"></path>
+          <path class="arrow output" marker-end="url(#arrow4)" d="M910 206 H975"></path>
+          <path class="arrow output" marker-end="url(#arrow4)" d="M910 326 C960 326 950 245 978 224"></path>
+        </svg>
+      </div>
+    </section>
+
+    <section id="commands">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Operator commands</p>
+          <h2>The current executable surface.</h2>
+        </div>
+        <p class="section-note">This is the useful map when you are sitting at the terminal wondering what to run next.</p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Stage</th>
+              <th>Commands</th>
+              <th>Output</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Import</td>
+              <td><code>import:facebook</code>, <code>import:gmail</code>, <code>import:apple-messages</code>, <code>import:contacts</code>, <code>import:linkedin</code>, <code>import:chatgpt</code>, <code>import:twitter</code>, <code>import:instagram</code>, <code>import:apple-health</code>, <code>import:spotify</code>, <code>import:wayback</code>, <code>import:media-collection</code>, <code>import:fidonet</code></td>
+              <td>Canonical source-prefixed MySQL rows plus run records, artifacts, and source-set observations where needed.</td>
+            </tr>
+            <tr>
+              <td>Search</td>
+              <td><code>search:rebuild</code></td>
+              <td>Disposable <code>search_documents</code> rows and Scout/Meilisearch import. Rebuild whenever source rows or builders change.</td>
+            </tr>
+            <tr>
+              <td>Source handoffs</td>
+              <td><code>handoff:facebook-source-pages</code>, <code>handoff:gmail-source-pages</code>, <code>handoff:apple-messages-source-pages</code>, <code>handoff:linkedin-source-pages</code>, <code>handoff:chatgpt-source-pages</code>, <code>handoff:twitter-source-pages</code>, <code>handoff:instagram-source-pages</code>, <code>handoff:apple-health-source-pages</code>, <code>handoff:spotify-source-pages</code>, <code>handoff:media-source-pages</code>, <code>handoff:fidonet-source-pages</code></td>
+              <td>Bounded compile contracts from canonical rows. Downstream work should use these instead of raw archive spelunking.</td>
+            </tr>
+            <tr>
+              <td>Evidence and analysis</td>
+              <td><code>evidence:gmail-important</code>, <code>muninn:gmail-biography-candidates</code>, <code>analysis:manual-evidence</code>, <code>evidence:spotify-listening-window</code></td>
+              <td>Focused review artifacts for biography and source analysis.</td>
+            </tr>
+            <tr>
+              <td>Identity</td>
+              <td><code>people:discover</code>, then <code>/identity</code></td>
+              <td>Source Identities, merge candidates, curated People, aliases, notes, and review decisions.</td>
+            </tr>
+            <tr>
+              <td>Huginn review</td>
+              <td><code>huginn:personal-memory-pack</code>, optionally <code>--jsonl</code></td>
+              <td>Markdown review pack and optional local-search JSONL. Output only; MySQL remains canonical.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="guardrails">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Guardrails</p>
+          <h2>The rules that keep the system from lying.</h2>
+        </div>
+        <p class="section-note">Most architecture bugs here come from letting a later layer pretend it is earlier than it is.</p>
+      </div>
+
+      <div class="grid">
+        <article class="card">
+          <h3>Canonical vs derived</h3>
+          <p>Source-prefixed importer tables are canonical normalized source truth. Search documents, identity tables, handoffs, memory packs, and reports are derived or review output.</p>
+        </article>
+        <article class="card">
+          <h3>Bounded evidence</h3>
+          <p>Downstream work consumes handoffs, source refs, and canonical rows. It should not rummage through raw archives or widen scope because a model got curious.</p>
+        </article>
+        <article class="card">
+          <h3>Review before synthesis</h3>
+          <p>People and relationship arcs need curated identity. Huginn can interpret, but its outputs stay evidence-supported and reviewable.</p>
+        </article>
+      </div>
+
+      <div class="callout" style="margin-top: 14px;">
+        <strong>Blunt version:</strong> import preserves evidence, discovery suggests, review curates, synthesis explains, and Mimir publishes. If those verbs get mixed up, the system starts making confident soup.
+      </div>
+    </section>
+
+    <section id="sources">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Sources used</p>
+          <h2>Report basis.</h2>
+        </div>
+        <p class="section-note">This report was drafted from current repo docs and code, not from memory.</p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>File</th>
+              <th>Used for</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>docs/norner-spec.md</code></td><td>Lifecycle, layer responsibilities, canonical/derived boundaries.</td></tr>
+            <tr><td><code>docs/specifications/importer-framework.md</code></td><td>Importer rules, handoff contract, idempotency expectations.</td></tr>
+            <tr><td><code>docs/specifications/mysql-storage-contract.md</code></td><td>Storage contract, run ledger, provenance, source table prefixes.</td></tr>
+            <tr><td><code>docs/personal-memory-pack.md</code></td><td>Huginn memory pack behavior, JSONL output, privacy boundary.</td></tr>
+            <tr><td><code>app/Console/Commands/*</code></td><td>Current command surface.</td></tr>
+            <tr><td><code>app/Actions/Identity/DiscoverPeopleAction.php</code></td><td>Identity discovery sources and matching behavior.</td></tr>
+            <tr><td><code>database/migrations/*identity*</code></td><td>Identity table names and relationships.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="shell">
+      Generated for local Norner review. Canonical truth stays in MySQL and source archives; this file is a readable map, not authority.
+    </div>
+  </footer>
+</body>
+</html>

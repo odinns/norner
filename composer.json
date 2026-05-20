@@ -11,6 +11,7 @@
         "laravel/framework": "^13.0",
         "laravel/scout": "^11.1",
         "laravel/tinker": "^3.0",
+        "livewire/livewire": "^4.3",
         "meilisearch/meilisearch-php": "^1.16",
         "soundasleep/html2text": "^2.1"
     },
@@ -26,6 +27,7 @@
         "odinns/phpstan-pest-this": "^1.0",
         "pestphp/pest": "4.4.6",
         "pestphp/pest-plugin-arch": "^4.0",
+        "pestphp/pest-plugin-browser": "^4.3",
         "phpstan/phpstan": "^2.1",
         "phpunit/phpunit": "12.5.16",
         "rector/rector": "^2.0"

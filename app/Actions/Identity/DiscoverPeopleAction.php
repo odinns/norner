@@ -13,6 +13,8 @@ use App\Models\GmailMessage;
 use App\Models\IdentityMergeCandidate;
 use App\Models\IdentitySourceIdentity;
 use App\Models\LinkedinPerson;
+use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
@@ -64,7 +66,10 @@ class DiscoverPeopleAction
                     sourceTable: 'facebook_people',
                     sourceRecordId: (string) $person->id,
                     displayLabel: $person->display_name,
-                    metadata: ['evidence_counts' => $counts],
+                    metadata: [
+                        'evidence_counts' => $counts,
+                        'last_interaction_at' => $this->dateString($person->messagesSent()->max('sent_at')),
+                    ],
                 );
             });
     }
@@ -90,6 +95,7 @@ class DiscoverPeopleAction
                         'identifier' => $participant->identifier,
                         'normalized_phone' => $this->normalizePhoneIdentifier($participant->identifier),
                         'message_count' => $participant->sent_messages_count,
+                        'last_interaction_at' => $this->dateString($participant->sentMessages()->max('sent_at')),
                     ],
                 );
             });
@@ -105,11 +111,11 @@ class DiscoverPeopleAction
             ->values()
             ->all();
 
-        /** @var array<string, array{email:string, label:string, count:int}> $people */
+        /** @var array<string, array{email:string, label:string, count:int, last_interaction_at:string|null}> $people */
         $people = [];
 
         GmailMessage::query()
-            ->get(['from_header', 'to_header', 'cc_header'])
+            ->get(['from_header', 'to_header', 'cc_header', 'message_received_at'])
             ->each(function (GmailMessage $message) use (&$people, $accountEmails): void {
                 foreach ([$message->from_header, $message->to_header, $message->cc_header] as $header) {
                     foreach ($this->parseMailboxes($header) as $mailbox) {
@@ -122,8 +128,13 @@ class DiscoverPeopleAction
                             'email' => $email,
                             'label' => $mailbox['name'] ?: $email,
                             'count' => 0,
+                            'last_interaction_at' => null,
                         ];
                         $people[$email]['count']++;
+                        $people[$email]['last_interaction_at'] = $this->latestDateString([
+                            $people[$email]['last_interaction_at'],
+                            $message->message_received_at,
+                        ]);
                     }
                 }
             });
@@ -137,6 +148,7 @@ class DiscoverPeopleAction
                 metadata: [
                     'email' => $person['email'],
                     'message_count' => $person['count'],
+                    'last_interaction_at' => $person['last_interaction_at'],
                 ],
             );
         }
@@ -175,6 +187,14 @@ class DiscoverPeopleAction
                     metadata: [
                         'profile_url' => $person->profile_url,
                         'evidence_counts' => $counts,
+                        'last_interaction_at' => $this->latestDateString([
+                            $person->messagesSent()->max('sent_at'),
+                            $person->connections()->max('connected_at'),
+                            $person->sentInvitations()->max('sent_at'),
+                            $person->receivedInvitations()->max('sent_at'),
+                            $person->recommendations()->max('recommended_at'),
+                            $person->endorsements()->max('endorsed_at'),
+                        ]),
                     ],
                 );
             });
@@ -313,7 +333,7 @@ class DiscoverPeopleAction
             $keys['exact-email:'.strtolower($email)] = 'high';
         }
 
-        if (is_string($phone) && $phone !== '') {
+        if (is_string($phone) && $this->isUsablePhoneMatchKey($phone)) {
             $keys['exact-phone:'.$phone] = 'high';
         }
 
@@ -334,7 +354,11 @@ class DiscoverPeopleAction
             }
 
             if ($type === 'phone' && is_string($value)) {
-                $keys['exact-phone:'.$this->normalizePhoneIdentifier($value)] = 'high';
+                $phone = $this->normalizePhoneIdentifier($value);
+
+                if ($this->isUsablePhoneMatchKey($phone)) {
+                    $keys['exact-phone:'.$phone] = 'high';
+                }
             }
         }
 
@@ -361,8 +385,10 @@ class DiscoverPeopleAction
                     $keys[] = 'email:'.strtolower($metadata['email']);
                 }
 
-                if (is_string($metadata['normalized_phone'] ?? null)) {
-                    $keys[] = 'phone:'.$metadata['normalized_phone'];
+                $phone = $metadata['normalized_phone'] ?? null;
+
+                if (is_string($phone) && $this->isUsablePhoneMatchKey($phone)) {
+                    $keys[] = 'phone:'.$phone;
                 }
 
                 return $keys;
@@ -378,7 +404,9 @@ class DiscoverPeopleAction
     private function aliasMatchKey(ContactAlias $alias): string
     {
         if ($alias->alias_type === 'phone') {
-            return 'phone:'.$this->normalizePhoneIdentifier($alias->normalized_value);
+            $phone = $this->normalizePhoneIdentifier($alias->normalized_value);
+
+            return $this->isUsablePhoneMatchKey($phone) ? 'phone:'.$phone : 'phone:';
         }
 
         if ($alias->alias_type === 'email') {
@@ -464,6 +492,46 @@ class DiscoverPeopleAction
         }
 
         return $digits;
+    }
+
+    private function isUsablePhoneMatchKey(?string $phone): bool
+    {
+        return is_string($phone) && strlen($phone) >= 8;
+    }
+
+    private function dateString(mixed $value): ?string
+    {
+        if ($value instanceof CarbonInterface) {
+            return $value->toIso8601String();
+        }
+
+        if (! is_string($value) || trim($value) === '') {
+            return null;
+        }
+
+        return CarbonImmutable::parse($value)->toIso8601String();
+    }
+
+    /**
+     * @param  list<mixed>  $values
+     */
+    private function latestDateString(array $values): ?string
+    {
+        $latest = null;
+
+        foreach ($values as $value) {
+            $date = $this->dateString($value);
+
+            if ($date === null) {
+                continue;
+            }
+
+            if ($latest === null || $date > $latest) {
+                $latest = $date;
+            }
+        }
+
+        return $latest;
     }
 
     private function normalized(string $value): string

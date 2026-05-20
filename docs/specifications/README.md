@@ -24,6 +24,7 @@ Read in this order:
 Implemented importer families:
 
 - ChatGPT exports
+- Codex CLI agent history
 - Facebook exports
 - X/Twitter exports
 - LinkedIn exports

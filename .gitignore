@@ -24,6 +24,7 @@
 /storage/*.key
 /storage/pail
 /storage/phpstan
+/tests/Browser/Screenshots
 /vendor
 .covflux
 _ide_helper.php

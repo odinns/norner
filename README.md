@@ -28,6 +28,7 @@ There is no real Mimir web UI yet. The useful surface today is CLI import, canon
 | Source | Command | Status |
 | --- | --- | --- |
 | ChatGPT exports | `php artisan import:chatgpt <path>` | Working archive importer |
+| Codex CLI history | `php artisan import:codex ~/.codex` | Working local metadata/prompt/session-manifest importer |
 | Facebook exports | `php artisan import:facebook <path>` | Working archive importer |
 | X/Twitter exports | `php artisan import:twitter <path>` | Working archive importer |
 | LinkedIn exports | `php artisan import:linkedin <path>` | Working archive importer |
@@ -112,6 +113,7 @@ data/sources/instagram/
 data/sources/twitter/
 data/sources/linkedin/
 data/sources/chatgpt/
+data/sources/codex/
 data/sources/apple-messages/
 data/sources/apple-health/
 data/sources/gmail/
@@ -123,6 +125,7 @@ data/sources/gmail/
 
 ```bash
 php artisan import:chatgpt data/sources/chatgpt/export
+php artisan import:codex ~/.codex
 php artisan import:facebook data/sources/facebook/facebook-yourname-json
 php artisan import:twitter data/sources/twitter/twitter-archive
 php artisan import:linkedin data/sources/linkedin/Basic_LinkedInDataExport
@@ -170,6 +173,7 @@ Short version:
 - X/Twitter: request your X archive from account settings and import the extracted archive root.
 - LinkedIn: request the larger data archive from Settings & Privacy.
 - ChatGPT: export from ChatGPT Data Controls or OpenAI Privacy Portal.
+- Codex CLI: import `~/.codex` locally. V1 reads `state_5.sqlite`, `history.jsonl`, and `sessions/**/*.jsonl`; runtime logs, auth files, caches, generated images, and shell snapshots stay out.
 - Gmail: use the Gmail API flow in [docs/gmail-access.md](docs/gmail-access.md). Google Takeout MBOX is useful for preservation, but the implemented importer is API-first.
 - Apple Messages: copy `chat.db` and attachments from your Mac carefully, preferably from a backup or full-disk-access shell.
 - Apple Health: export from the Health app and import `export.xml`/`eksport.xml`.
@@ -178,6 +182,7 @@ Short version:
 
 - [docs/norner-spec.md](docs/norner-spec.md): system-level architecture.
 - [docs/specifications/README.md](docs/specifications/README.md): implementation specs and read order.
+- [docs/specifications/codex-cli-history-importer.md](docs/specifications/codex-cli-history-importer.md): Codex CLI importer boundary and tables.
 - [docs/source-archives.md](docs/source-archives.md): how to obtain source archives.
 - [docs/gmail-access.md](docs/gmail-access.md): Gmail OAuth setup and import flow.
 - [docs/contacts-import.md](docs/contacts-import.md): MacBook Contacts import for person and alias normalization.

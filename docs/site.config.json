@@ -42,7 +42,7 @@
       "body": "Norner treats each archive as a source with its own shape, not as generic text mulch.",
       "items": [
         { "title": "Mail and threads", "body": "Gmail messages, labels, attachments, thread links, important-mail triage, and source-page handoffs." },
-        { "title": "Chats and exports", "body": "ChatGPT conversations, Apple Messages, MacBook Contacts, Facebook, Instagram, Twitter, LinkedIn, and their source-specific media references." },
+        { "title": "Chats and exports", "body": "ChatGPT conversations, Codex CLI agent history, Apple Messages, MacBook Contacts, Facebook, Instagram, Twitter, LinkedIn, and their source-specific media references." },
         { "title": "Old networks", "body": "FidoNet areas, participants, messages, threads, cleanup notes, and observations kept separate from authored text." },
         { "title": "Files and captures", "body": "Media collections, Apple Health records, Wayback captures, screenshots, extracted text, and provenance links." }
       ]
@@ -56,7 +56,7 @@
         { "title": "Biography and timelines", "body": "Reconstruct projects, roles, places, relationships, correspondence, habits, public writing, and awkward little details that vanish inside export zips." },
         { "title": "Arcs and themes", "body": "Find long-running threads across mail, messages, posts, photos, health records, Wayback pages, and old databases without pretending one source tells the whole story." },
         { "title": "Persona and voice", "body": "Feed Huginn with supported observations about preferences, working style, recurring behaviors, language, and tone. No generic trait soup." },
-        { "title": "Search and review", "body": "Inspect cross-source matches, build focused Gmail evidence bundles, generate a personal memory pack, and hand a model bounded context instead of dumping a whole private life into a prompt." }
+        { "title": "Search and review", "body": "Inspect cross-source matches, build focused Gmail evidence bundles, find repeated agent-work friction in Codex prompts, generate a personal memory pack, and hand a model bounded context instead of dumping a whole private life into a prompt." }
       ]
     },
     {
@@ -156,6 +156,7 @@
     "steps": [
       { "title": "Record intake", "body": "Capture source labels, paths, importer choices, run metadata, and enough context to replay or explain the import." },
       { "title": "Import records", "body": "Map each source into focused Laravel tables and models instead of flattening everything into vague blobs." },
+      { "title": "Import agent history", "body": "Run `php artisan import:codex ~/.codex` to capture Codex threads, prompts, and session manifests without importing runtime logs or secrets." },
       { "title": "Preserve evidence", "body": "Keep attachments, media references, timestamps, participants, labels, URLs, and source-specific identifiers intact." },
       { "title": "Observe carefully", "body": "Write derived observations as their own layer, with the source record still visible underneath." },
       { "title": "Build handoffs", "body": "Produce bounded artifacts for source navigation, important evidence bundles, and biography candidate work." },

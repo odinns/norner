@@ -20,11 +20,19 @@ class IdentityPersonController extends Controller
     public function show(IdentityPerson $person): View
     {
         return view('identity.person', [
-            'person' => $person->load(['sourceIdentities', 'aliases']),
+            'person' => $person->load([
+                'sourceIdentities' => fn ($query) => $query
+                    ->orderBy('source_type')
+                    ->orderBy('display_label'),
+                'aliases' => fn ($query) => $query
+                    ->orderBy('alias_type')
+                    ->orderBy('value'),
+            ]),
             'unresolvedSourceIdentities' => IdentitySourceIdentity::query()
                 ->whereNull('identity_person_id')
                 ->orderBy('source_type')
                 ->orderBy('display_label')
+                ->limit(200)
                 ->get(),
         ]);
     }

@@ -18,7 +18,7 @@ require_once __DIR__.'/Support/MediaCollectionFixtures.php';
 require_once __DIR__.'/Support/AppleHealthFixtures.php';
 require_once __DIR__.'/Support/SpotifyFixtures.php';
 
-uses(TestCase::class)->in('Feature', 'Unit');
+uses(TestCase::class)->in('Feature', 'Unit', 'Browser');
 
 /**
  * @param  array<string, mixed>  $parameters
