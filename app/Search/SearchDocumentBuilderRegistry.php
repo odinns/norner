@@ -7,6 +7,8 @@ namespace App\Search;
 use App\Search\Builders\AppleHealthSearchDocumentBuilder;
 use App\Search\Builders\AppleMessagesSearchDocumentBuilder;
 use App\Search\Builders\ChatGptSearchDocumentBuilder;
+use App\Search\Builders\ClaudeSearchDocumentBuilder;
+use App\Search\Builders\CodexSearchDocumentBuilder;
 use App\Search\Builders\FacebookSearchDocumentBuilder;
 use App\Search\Builders\FidonetSearchDocumentBuilder;
 use App\Search\Builders\GmailSearchDocumentBuilder;
@@ -26,6 +28,8 @@ final readonly class SearchDocumentBuilderRegistry
     {
         $this->builders = [
             new ChatGptSearchDocumentBuilder,
+            new ClaudeSearchDocumentBuilder,
+            new CodexSearchDocumentBuilder,
             new GmailSearchDocumentBuilder,
             new AppleMessagesSearchDocumentBuilder,
             new TwitterSearchDocumentBuilder,

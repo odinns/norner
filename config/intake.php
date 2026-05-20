@@ -11,6 +11,18 @@ return [
                 'local-path',
             ],
         ],
+        'codex' => [
+            'importer_key' => 'codex',
+            'access_modes' => [
+                'local-path',
+            ],
+        ],
+        'claude' => [
+            'importer_key' => 'claude',
+            'access_modes' => [
+                'local-path',
+            ],
+        ],
         'apple-messages' => [
             'importer_key' => 'apple-messages',
             'access_modes' => [
