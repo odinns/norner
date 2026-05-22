@@ -282,7 +282,7 @@ it('accepts a curation bundle through Livewire without a full page form post', f
         'confidence' => 'low',
         'evidence_summary' => [],
     ]);
-    $bundleKey = 'bundle_'.md5((string) $candidate->id.'-2');
+    $bundleKey = 'bundle_'.md5($candidate->id.'-2');
 
     Livewire::test(IdentityReview::class)
         ->set('bundleDisplayNames.'.$bundleKey, 'Alma Curated')

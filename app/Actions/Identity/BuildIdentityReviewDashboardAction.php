@@ -485,10 +485,15 @@ class BuildIdentityReviewDashboardAction
             ksort($evidenceCounts);
 
             foreach ($evidenceCounts as $key => $value) {
-                if (! is_string($key) || ! is_numeric($value) || (int) $value < 1) {
+                if (! is_string($key)) {
                     continue;
                 }
-
+                if (! is_numeric($value)) {
+                    continue;
+                }
+                if ((int) $value < 1) {
+                    continue;
+                }
                 $badges[] = str_replace('_', ' ', $key).': '.(int) $value;
             }
         }
