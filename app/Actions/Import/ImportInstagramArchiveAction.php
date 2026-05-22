@@ -20,11 +20,19 @@ class ImportInstagramArchiveAction
 {
     private const string TABLE_ACCOUNTS = 'instagram_accounts';
 
+    private const string TABLE_SOURCE_SETS = 'instagram_source_sets';
+
     private const string TABLE_PROFILE_SNAPSHOTS = 'instagram_profile_snapshots';
+
+    private const string TABLE_PROFILE_SNAPSHOT_OBSERVATIONS = 'instagram_profile_snapshot_observations';
 
     private const string TABLE_POSTS = 'instagram_posts';
 
+    private const string TABLE_POST_OBSERVATIONS = 'instagram_post_observations';
+
     private const string TABLE_MEDIA_REFS = 'instagram_media_refs';
+
+    private const string TABLE_MEDIA_REF_OBSERVATIONS = 'instagram_media_ref_observations';
 
     public function __construct(
         private readonly ImportRunExecutor $importRunExecutor,
@@ -44,7 +52,7 @@ class ImportInstagramArchiveAction
             },
         );
 
-        /** @var array{run: Run, summary: array{username:string, posts:int, inserted_posts:int, reobserved_posts:int, media_refs:int, profile_photos:int, stories:int, stories_skipped:bool}} $execution */
+        /** @var array{run: Run, summary: array{source_set_id:int, username:string, posts:int, inserted_posts:int, reobserved_posts:int, media_refs:int, profile_photos:int, stories:int, stories_skipped:bool}} $execution */
         return new InstagramImportResultData(
             run: $execution['run'],
             summary: $execution['summary'],
@@ -52,27 +60,29 @@ class ImportInstagramArchiveAction
     }
 
     /**
-     * @return array{username:string, posts:int, inserted_posts:int, reobserved_posts:int, media_refs:int, profile_photos:int, stories:int, stories_skipped:bool}
+     * @return array{source_set_id:int, username:string, posts:int, inserted_posts:int, reobserved_posts:int, media_refs:int, profile_photos:int, stories:int, stories_skipped:bool}
      */
     private function importArchive(ImporterDispatchData $dispatchPayload, Run $run, ?callable $progress): array
     {
         $archiveRoot = $this->resolveArchiveRoot($dispatchPayload);
         $this->validateArchiveRoot($archiveRoot);
+        $sourceSetId = $this->importSourceSet($dispatchPayload, $archiveRoot);
 
         $personalInfoPath = $archiveRoot.'/personal_information/personal_information/personal_information.json';
         $profileUser = $this->readJson($personalInfoPath)['profile_user'][0] ?? [];
 
         [$accountId, $accountKey, $username] = $this->importAccount($dispatchPayload->accessMode, $profileUser);
-        $this->importProfileSnapshot($accountId, $accountKey, $profileUser, $run);
-        $postSummary = $this->importPosts($archiveRoot, $accountId, $accountKey, $run, $progress);
+        $this->importProfileSnapshot($accountId, $accountKey, $profileUser, $sourceSetId, $run);
+        $postSummary = $this->importPosts($archiveRoot, $accountId, $accountKey, $sourceSetId, $run, $progress);
         $mediaRefs = $postSummary['media_refs'];
-        $profilePhotos = $this->importProfilePhotos($archiveRoot, $accountId, $accountKey, $run);
+        $profilePhotos = $this->importProfilePhotos($archiveRoot, $accountId, $accountKey, $sourceSetId, $run);
         $mediaRefs += $profilePhotos;
 
-        $storiesResult = $this->importStories($archiveRoot, $accountId, $accountKey, $run);
+        $storiesResult = $this->importStories($archiveRoot, $accountId, $accountKey, $sourceSetId, $run);
         $mediaRefs += $storiesResult['count'];
 
         return [
+            'source_set_id' => $sourceSetId,
             'username' => $username,
             'posts' => $postSummary['posts'],
             'inserted_posts' => $postSummary['inserted_posts'],
@@ -91,6 +101,17 @@ class ImportInstagramArchiveAction
         }
 
         return $dispatchPayload->sourceLocator;
+    }
+
+    private function importSourceSet(ImporterDispatchData $dispatchPayload, string $archiveRoot): int
+    {
+        return $this->sourceObservationStore->upsertAndReturnId(
+            table: self::TABLE_SOURCE_SETS,
+            unique: ['source_locator' => $archiveRoot],
+            values: [
+                'access_mode' => $dispatchPayload->accessMode,
+            ],
+        );
     }
 
     private function validateArchiveRoot(string $root): void
@@ -144,7 +165,7 @@ class ImportInstagramArchiveAction
     /**
      * @param  array<string, mixed>  $profileUser
      */
-    private function importProfileSnapshot(int $accountId, string $accountKey, array $profileUser, Run $run): void
+    private function importProfileSnapshot(int $accountId, string $accountKey, array $profileUser, int $sourceSetId, Run $run): void
     {
         $stringMap = $profileUser['string_map_data'] ?? [];
 
@@ -170,6 +191,8 @@ class ImportInstagramArchiveAction
             ],
         );
 
+        $this->recordObservation(self::TABLE_PROFILE_SNAPSHOT_OBSERVATIONS, 'instagram_profile_snapshot_id', $snapshotId, $sourceSetId);
+
         $this->provenanceWriter->link(new WriteProvenanceLinkData(
             runId: $run->id,
             outputTarget: self::TABLE_PROFILE_SNAPSHOTS.':'.$snapshotId,
@@ -182,7 +205,7 @@ class ImportInstagramArchiveAction
     /**
      * @return array{posts:int, inserted_posts:int, reobserved_posts:int, media_refs:int}
      */
-    private function importPosts(string $root, int $accountId, string $accountKey, Run $run, ?callable $progress): array
+    private function importPosts(string $root, int $accountId, string $accountKey, int $sourceSetId, Run $run, ?callable $progress): array
     {
         $posts = $this->readJson($root.'/your_instagram_activity/media/posts_1.json');
         $counts = ['posts' => 0, 'inserted_posts' => 0, 'reobserved_posts' => 0, 'media_refs' => 0];
@@ -225,6 +248,7 @@ class ImportInstagramArchiveAction
                 evidenceType: 'archive-file',
                 evidenceRef: 'instagram-archive#posts_1:'.$postKey,
             ));
+            $this->recordObservation(self::TABLE_POST_OBSERVATIONS, 'instagram_post_id', $postId, $sourceSetId);
 
             $counts['posts']++;
             if ($existingId !== null) {
@@ -233,7 +257,7 @@ class ImportInstagramArchiveAction
                 $counts['inserted_posts']++;
             }
 
-            $counts['media_refs'] += $this->upsertMediaRefs($media, $accountId, $postId, 'post', $accountKey, $run);
+            $counts['media_refs'] += $this->upsertMediaRefs($media, $accountId, $postId, 'post', $accountKey, $sourceSetId, $run);
         }
 
         if ($progress !== null) {
@@ -243,18 +267,18 @@ class ImportInstagramArchiveAction
         return $counts;
     }
 
-    private function importProfilePhotos(string $root, int $accountId, string $accountKey, Run $run): int
+    private function importProfilePhotos(string $root, int $accountId, string $accountKey, int $sourceSetId, Run $run): int
     {
         $data = $this->readJson($root.'/your_instagram_activity/media/profile_photos.json');
         $photos = $data['ig_profile_picture'] ?? [];
 
-        return $this->upsertMediaRefs($photos, $accountId, null, 'profile_photo', $accountKey, $run);
+        return $this->upsertMediaRefs($photos, $accountId, null, 'profile_photo', $accountKey, $sourceSetId, $run);
     }
 
     /**
      * @return array{count:int, skipped:bool}
      */
-    private function importStories(string $root, int $accountId, string $accountKey, Run $run): array
+    private function importStories(string $root, int $accountId, string $accountKey, int $sourceSetId, Run $run): array
     {
         $storiesPath = $root.'/your_instagram_activity/media/stories.json';
 
@@ -265,7 +289,7 @@ class ImportInstagramArchiveAction
         $data = $this->readJson($storiesPath);
         $stories = $data['ig_stories'] ?? [];
 
-        $count = $this->upsertMediaRefs($stories, $accountId, null, 'story', $accountKey, $run);
+        $count = $this->upsertMediaRefs($stories, $accountId, null, 'story', $accountKey, $sourceSetId, $run);
 
         return ['count' => $count, 'skipped' => false];
     }
@@ -279,6 +303,7 @@ class ImportInstagramArchiveAction
         ?int $postId,
         string $mediaType,
         string $accountKey,
+        int $sourceSetId,
         Run $run,
     ): int {
         $count = 0;
@@ -313,10 +338,23 @@ class ImportInstagramArchiveAction
                 evidenceType: 'archive-file',
                 evidenceRef: 'instagram-archive#media:'.$uri,
             ));
+            $this->recordObservation(self::TABLE_MEDIA_REF_OBSERVATIONS, 'instagram_media_ref_id', $refId, $sourceSetId);
             $count++;
         }
 
         return $count;
+    }
+
+    private function recordObservation(string $table, string $observedColumn, int $observedId, int $sourceSetId): void
+    {
+        $this->sourceObservationStore->record(
+            table: $table,
+            unique: [
+                $observedColumn => $observedId,
+                'instagram_source_set_id' => $sourceSetId,
+            ],
+            values: ['source' => 'import'],
+        );
     }
 
     /**

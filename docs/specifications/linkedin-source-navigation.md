@@ -10,6 +10,12 @@ For phase 1, treat the export root itself as the only supported source boundary.
 
 - CSV files in the chosen export root
 - only the importer allowlist for biography and timeline use
+- `linkedin_archives` is the source-set boundary for one export root
+- deduped canonical rows record one observation per archive where they appear
+- profile snapshots stay directly archive-scoped because they are already one row per archive
+- `first_seen_linkedin_archive_id` is historical metadata only and must not define handoff scope
+- source-page handoff counts must come from observation tables; message attachment counts are scoped through observed messages
+- canonical rows without observation rows are outside a source-set handoff until they are reobserved by an importer run
 
 ## Source layout or access model
 

@@ -26,6 +26,7 @@ use App\Models\LinkedinShare;
 use App\Models\LinkedinSkill;
 use App\Models\Run;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 
 uses(RefreshDatabase::class);
@@ -147,6 +148,10 @@ it('reruns idempotently for the same linkedin archive', function (): void {
     expect(LinkedinArchive::query()->count())->toBe(1);
     expect(LinkedinMessage::query()->count())->toBe(2);
     expect(LinkedinEndorsement::query()->count())->toBe(2);
+    expect(DB::table('linkedin_position_observations')->count())->toBe(1);
+    expect(DB::table('linkedin_endorsement_observations')->count())->toBe(2);
+    expect(DB::table('linkedin_conversation_observations')->count())->toBe(1);
+    expect(DB::table('linkedin_message_observations')->count())->toBe(2);
     expect($secondResult->summary['inserted_messages'])->toBe(0);
     expect($secondResult->summary['reobserved_messages'])->toBe(2);
 });
@@ -203,12 +208,13 @@ it('keeps older canonical linkedin rows when a newer export is missing them', fu
         importerOptions: [],
     ));
 
-    $importer($fullIntake->dispatchPayload);
+    $fullResult = $importer($fullIntake->dispatchPayload);
     $importer($truncatedIntake->dispatchPayload);
 
     expect(LinkedinArchive::query()->count())->toBe(2);
     expect(LinkedinMessage::query()->count())->toBe(2);
     expect(LinkedinEndorsement::query()->count())->toBe(2);
+    expect(LinkedinMessage::query()->where('content', 'Hej Odinn')->firstOrFail()->first_seen_linkedin_archive_id)->toBe($fullResult->summary['source_set_id']);
     expect(LinkedinMessage::query()->orderBy('sent_at')->pluck('content')->all())->toBe([
         'Hej Sylvester',
         'Hej Odinn',

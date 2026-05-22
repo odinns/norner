@@ -11,6 +11,7 @@ use App\Models\InstagramPost;
 use App\Models\InstagramProfileSnapshot;
 use App\Models\Run;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 
 uses(RefreshDatabase::class);
@@ -239,8 +240,13 @@ it('imports instagram archive idempotently', function (): void {
     $second = $importer($intake->dispatchPayload);
 
     expect($second->run->is($first->run))->toBeTrue();
+    expect($second->summary['source_set_id'])->toBeInt();
     expect(InstagramAccount::query()->count())->toBe(1);
     expect(InstagramPost::query()->count())->toBe(1);
+    expect(DB::table('instagram_source_sets')->count())->toBe(1);
+    expect(DB::table('instagram_post_observations')->count())->toBe(1);
+    expect(DB::table('instagram_media_ref_observations')->count())->toBe(3);
+    expect(DB::table('instagram_profile_snapshot_observations')->count())->toBe(1);
     expect($second->summary['inserted_posts'])->toBe(0);
     expect($second->summary['reobserved_posts'])->toBe(1);
 });

@@ -40,6 +40,10 @@ The current grounded source shape is a downloadable Meta archive rooted like:
 - traverse phase-1 files explicitly rather than discovering every JSON file generically
 - resolve media only through archive-relative paths referenced by accepted JSON payloads
 - API use must be explicitly scoped and supported
+- each archive import records an `instagram_source_sets` row
+- profile snapshots, posts, and media refs record source-set observations when present in that archive
+- source-page handoff counts are bounded by those observations, not by account-wide canonical rows or provenance output refs
+- canonical rows without observation rows are outside a source-set handoff until they are reobserved by an importer run
 
 ## Safe access rules
 

@@ -8,6 +8,7 @@ use App\Actions\Intake\RecordIntakeAction;
 use App\Data\Intake\RecordIntakeData;
 use App\Models\Run;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 
 uses(RefreshDatabase::class);
@@ -54,7 +55,7 @@ it('builds a compile-facing handoff from canonical instagram rows', function ():
 
     $importResult = app(ImportInstagramArchiveAction::class)($intake->dispatchPayload);
     $handoff = app(BuildInstagramSourcePageHandoffAction::class)($importResult->run->id);
-    /** @var array{username:string, tables:list<string>, row_counts:array{posts:int, media_refs:int}} $scope */
+    /** @var array{username:string, tables:list<string>, source_set_ids:list<int>, handoff_scope:array{source_set_ids:list<int>}, row_counts:array{source_sets:int, profile_snapshots:int, posts:int, media_refs:int}} $scope */
     $scope = $handoff->canonicalScope;
 
     expect($handoff->sourceType)->toBe('instagram');
@@ -62,12 +63,22 @@ it('builds a compile-facing handoff from canonical instagram rows', function ():
     expect($handoff->owningRunId)->toBe($importResult->run->id);
     expect($scope['username'])->toBe('handoff_user');
     expect($scope['tables'])->toBe([
+        'instagram_source_sets',
         'instagram_accounts',
         'instagram_profile_snapshots',
+        'instagram_profile_snapshot_observations',
         'instagram_posts',
+        'instagram_post_observations',
         'instagram_media_refs',
+        'instagram_media_ref_observations',
+    ]);
+    expect($scope['source_set_ids'])->toBe([$importResult->summary['source_set_id']]);
+    expect($scope['handoff_scope'])->toBe([
+        'source_set_ids' => [$importResult->summary['source_set_id']],
     ]);
     expect($scope['row_counts'])->toBe([
+        'source_sets' => 1,
+        'profile_snapshots' => 1,
         'posts' => 2,
         'media_refs' => 4,
     ]);
@@ -96,6 +107,74 @@ it('builds instagram handoff without rereading raw archive files', function (): 
     $scope = $handoff->canonicalScope;
     expect($scope['username'])->toBe('canonical_only_user');
     expect($scope['row_counts']['posts'])->toBe(1);
+});
+
+it('bounds instagram handoff counts to rows observed in the requested source set', function (): void {
+    $largeFixture = createInstagramFixtureArchive('instagram-handoff-large', [
+        'username' => 'bounded_user',
+        'posts' => [
+            [
+                'media' => [[
+                    'uri' => 'media/posts/202401/kept.jpg',
+                    'creation_timestamp' => 1_704_362_115,
+                    'title' => 'Kept post',
+                ]],
+            ],
+            [
+                'media' => [[
+                    'uri' => 'media/posts/202402/older-only.jpg',
+                    'creation_timestamp' => 1_706_000_000,
+                    'title' => 'Older only',
+                ]],
+            ],
+        ],
+        'profile_photos' => [],
+        'stories' => false,
+    ]);
+    $thinFixture = createInstagramFixtureArchive('instagram-handoff-thin', [
+        'username' => 'bounded_user',
+        'posts' => [
+            [
+                'media' => [[
+                    'uri' => 'media/posts/202401/kept.jpg',
+                    'creation_timestamp' => 1_704_362_115,
+                    'title' => 'Kept post',
+                ]],
+            ],
+        ],
+        'profile_photos' => [],
+        'stories' => false,
+    ]);
+
+    $recordIntake = app(RecordIntakeAction::class);
+    $importer = app(ImportInstagramArchiveAction::class);
+
+    $importer($recordIntake(new RecordIntakeData(
+        sourceType: 'instagram',
+        accessMode: 'local-path',
+        sourceLocator: $largeFixture['archive_path'],
+        scopeSnapshot: ['archive_root' => $largeFixture['archive_path']],
+        importerOptions: [],
+    ))->dispatchPayload);
+
+    $thinResult = $importer($recordIntake(new RecordIntakeData(
+        sourceType: 'instagram',
+        accessMode: 'local-path',
+        sourceLocator: $thinFixture['archive_path'],
+        scopeSnapshot: ['archive_root' => $thinFixture['archive_path']],
+        importerOptions: [],
+    ))->dispatchPayload);
+
+    $handoff = app(BuildInstagramSourcePageHandoffAction::class)($thinResult->run->id);
+    /** @var array{source_set_ids:list<int>, row_counts:array{posts:int, media_refs:int}} $scope */
+    $scope = $handoff->canonicalScope;
+
+    expect(DB::table('instagram_posts')->count())->toBe(2);
+    expect($scope['source_set_ids'])->toBe([$thinResult->summary['source_set_id']]);
+    expect($scope['row_counts'])->toMatchArray([
+        'posts' => 1,
+        'media_refs' => 1,
+    ]);
 });
 
 it('rejects runs that are not successful instagram imports', function (): void {

@@ -38,6 +38,24 @@ use InvalidArgumentException;
 
 class ImportLinkedInArchiveAction
 {
+    private const array OBSERVATION_TABLES = [
+        LinkedinPosition::class => ['table' => 'linkedin_position_observations', 'column' => 'linkedin_position_id'],
+        LinkedinEducationRecord::class => ['table' => 'linkedin_education_record_observations', 'column' => 'linkedin_education_record_id'],
+        LinkedinProject::class => ['table' => 'linkedin_project_observations', 'column' => 'linkedin_project_id'],
+        LinkedinSkill::class => ['table' => 'linkedin_skill_observations', 'column' => 'linkedin_skill_id'],
+        LinkedinLanguage::class => ['table' => 'linkedin_language_observations', 'column' => 'linkedin_language_id'],
+        LinkedinConnection::class => ['table' => 'linkedin_connection_observations', 'column' => 'linkedin_connection_id'],
+        LinkedinInvitation::class => ['table' => 'linkedin_invitation_observations', 'column' => 'linkedin_invitation_id'],
+        LinkedinRecommendation::class => ['table' => 'linkedin_recommendation_observations', 'column' => 'linkedin_recommendation_id'],
+        LinkedinEndorsement::class => ['table' => 'linkedin_endorsement_observations', 'column' => 'linkedin_endorsement_id'],
+        LinkedinConversation::class => ['table' => 'linkedin_conversation_observations', 'column' => 'linkedin_conversation_id'],
+        LinkedinMessage::class => ['table' => 'linkedin_message_observations', 'column' => 'linkedin_message_id'],
+        LinkedinShare::class => ['table' => 'linkedin_share_observations', 'column' => 'linkedin_share_id'],
+        LinkedinComment::class => ['table' => 'linkedin_comment_observations', 'column' => 'linkedin_comment_id'],
+        LinkedinReaction::class => ['table' => 'linkedin_reaction_observations', 'column' => 'linkedin_reaction_id'],
+        LinkedinRichMedia::class => ['table' => 'linkedin_rich_media_observations', 'column' => 'linkedin_rich_media_id'],
+    ];
+
     private const array REQUIRED_FILES = [
         'Profile.csv',
         'Positions.csv',
@@ -306,7 +324,7 @@ class ImportLinkedInArchiveAction
                 continue;
             }
 
-            $this->upsertModelRow(
+            $rowModel = $this->upsertModelRow(
                 $modelClass,
                 ['canonical_key' => $canonicalKey],
                 [
@@ -314,6 +332,7 @@ class ImportLinkedInArchiveAction
                     ...$valueBuilder($row),
                 ],
             );
+            $this->recordObservationForModel($modelClass, (int) $rowModel->getKey(), $archiveId);
             $count++;
         }
 
@@ -331,13 +350,14 @@ class ImportLinkedInArchiveAction
                 continue;
             }
 
-            $this->upsertModelRow(
+            $skill = $this->upsertModelRow(
                 LinkedinSkill::class,
                 ['skill_name' => $name],
                 [
                     'first_seen_linkedin_archive_id' => $archiveId,
                 ],
             );
+            $this->recordObservationForModel(LinkedinSkill::class, (int) $skill->getKey(), $archiveId);
             $count++;
         }
 
@@ -355,7 +375,7 @@ class ImportLinkedInArchiveAction
                 continue;
             }
 
-            $this->upsertModelRow(
+            $language = $this->upsertModelRow(
                 LinkedinLanguage::class,
                 ['canonical_key' => $canonicalKey],
                 [
@@ -364,6 +384,7 @@ class ImportLinkedInArchiveAction
                     'proficiency' => $this->stringValue($row['Proficiency'] ?? null),
                 ],
             );
+            $this->recordObservationForModel(LinkedinLanguage::class, (int) $language->getKey(), $archiveId);
             $count++;
         }
 
@@ -387,7 +408,7 @@ class ImportLinkedInArchiveAction
                 continue;
             }
 
-            $this->upsertModelRow(
+            $connection = $this->upsertModelRow(
                 LinkedinConnection::class,
                 ['canonical_key' => $canonicalKey],
                 [
@@ -401,6 +422,7 @@ class ImportLinkedInArchiveAction
                     'raw_connection' => $row,
                 ],
             );
+            $this->recordObservationForModel(LinkedinConnection::class, (int) $connection->getKey(), $archiveId);
             $count++;
         }
 
@@ -426,7 +448,7 @@ class ImportLinkedInArchiveAction
                 continue;
             }
 
-            $this->upsertModelRow(
+            $invitation = $this->upsertModelRow(
                 LinkedinInvitation::class,
                 ['canonical_key' => $canonicalKey],
                 [
@@ -442,6 +464,7 @@ class ImportLinkedInArchiveAction
                     'raw_invitation' => $row,
                 ],
             );
+            $this->recordObservationForModel(LinkedinInvitation::class, (int) $invitation->getKey(), $archiveId);
             $count++;
         }
 
@@ -464,7 +487,7 @@ class ImportLinkedInArchiveAction
                 $counterpartId = $name !== '' ? $this->upsertPerson($name, null) : null;
                 $canonicalKey = sha1($direction.'|'.($name).'|'.($row['Creation Date'] ?? '').'|'.($row['Text'] ?? ''));
 
-                $this->upsertModelRow(
+                $recommendation = $this->upsertModelRow(
                     LinkedinRecommendation::class,
                     ['canonical_key' => $canonicalKey],
                     [
@@ -480,6 +503,7 @@ class ImportLinkedInArchiveAction
                         'raw_recommendation' => $row,
                     ],
                 );
+                $this->recordObservationForModel(LinkedinRecommendation::class, (int) $recommendation->getKey(), $archiveId);
                 $count++;
             }
         }
@@ -514,7 +538,7 @@ class ImportLinkedInArchiveAction
                 $counterpartId = $name !== '' ? $this->upsertPerson($name, $url) : null;
                 $canonicalKey = sha1($direction.'|'.($row['Skill Name'] ?? '').'|'.($url ?? $name).'|'.($row['Endorsement Date'] ?? ''));
 
-                $this->upsertModelRow(
+                $endorsement = $this->upsertModelRow(
                     LinkedinEndorsement::class,
                     ['canonical_key' => $canonicalKey],
                     [
@@ -529,6 +553,7 @@ class ImportLinkedInArchiveAction
                         'raw_endorsement' => $row,
                     ],
                 );
+                $this->recordObservationForModel(LinkedinEndorsement::class, (int) $endorsement->getKey(), $archiveId);
                 $count++;
             }
         }
@@ -648,6 +673,7 @@ class ImportLinkedInArchiveAction
                     'folder' => $this->stringValue($row['FOLDER'] ?? null),
                 ],
             );
+            $this->recordObservationForModel(LinkedinConversation::class, $conversation['id'], $archiveId);
 
             $senderId = $this->resolvePersonFromNameAndUrl(
                 $this->stringValue($row['FROM'] ?? null),
@@ -681,6 +707,7 @@ class ImportLinkedInArchiveAction
                     'raw_message' => $row,
                 ],
             );
+            $this->recordObservationForModel(LinkedinMessage::class, $message['id'], $archiveId);
 
             if ($message['wasRecentlyCreated']) {
                 $summary['inserted_messages']++;
@@ -776,6 +803,12 @@ class ImportLinkedInArchiveAction
      */
     private function upsertModelRow(string $modelClass, array $unique, array $values): Model
     {
+        $existing = $modelClass::query()->where($unique)->first();
+
+        if ($existing !== null && array_key_exists('first_seen_linkedin_archive_id', $values)) {
+            unset($values['first_seen_linkedin_archive_id']);
+        }
+
         return $modelClass::query()->updateOrCreate($unique, [
             ...$values,
             'updated_at' => now(),
@@ -796,6 +829,27 @@ class ImportLinkedInArchiveAction
             'id' => (int) $row->getKey(),
             'wasRecentlyCreated' => $row->wasRecentlyCreated,
         ];
+    }
+
+    /**
+     * @param  class-string<Model>  $modelClass
+     */
+    private function recordObservationForModel(string $modelClass, int $modelId, int $archiveId): void
+    {
+        $config = self::OBSERVATION_TABLES[$modelClass] ?? null;
+
+        if ($config === null) {
+            return;
+        }
+
+        $this->sourceObservationStore->record(
+            table: $config['table'],
+            unique: [
+                $config['column'] => $modelId,
+                'linkedin_archive_id' => $archiveId,
+            ],
+            values: ['source' => 'import'],
+        );
     }
 
     /**
