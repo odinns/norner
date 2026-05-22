@@ -132,7 +132,6 @@ class ImportCodexCliHistoryAction
                     'cli_version' => $this->stringValue($row['cli_version'] ?? null),
                     'sandbox_policy' => $this->stringValue($row['sandbox_policy'] ?? null),
                     'approval_mode' => $this->stringValue($row['approval_mode'] ?? null),
-                    'tokens_used' => (int) ($row['tokens_used'] ?? 0),
                     'has_user_event' => (bool) ($row['has_user_event'] ?? false),
                     'archived' => (bool) ($row['archived'] ?? false),
                     'archived_at' => $this->timestampValue($row['archived_at'] ?? null),

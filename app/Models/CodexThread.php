@@ -21,7 +21,6 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $cli_version
  * @property string|null $sandbox_policy
  * @property string|null $approval_mode
- * @property int $tokens_used
  * @property bool $has_user_event
  * @property bool $archived
  * @property CarbonImmutable|null $archived_at
@@ -49,7 +48,6 @@ class CodexThread extends Model
             'thread_created_at' => 'immutable_datetime',
             'thread_updated_at' => 'immutable_datetime',
             'archived_at' => 'immutable_datetime',
-            'tokens_used' => 'integer',
             'has_user_event' => 'boolean',
             'archived' => 'boolean',
             'metadata' => 'array',

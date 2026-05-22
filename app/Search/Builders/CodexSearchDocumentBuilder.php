@@ -41,7 +41,6 @@ final class CodexSearchDocumentBuilder implements SourceSearchDocumentBuilder
                     'cwd' => $thread->cwd,
                     'model_provider' => $thread->model_provider,
                     'model' => $thread->model,
-                    'tokens_used' => $thread->tokens_used,
                 ],
             );
         }

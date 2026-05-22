@@ -35,7 +35,6 @@ return new class extends Migration
             $table->string('cli_version')->nullable();
             $table->text('sandbox_policy')->nullable();
             $table->string('approval_mode')->nullable();
-            $table->unsignedBigInteger('tokens_used')->default(0);
             $table->boolean('has_user_event')->default(false);
             $table->boolean('archived')->default(false);
             $table->dateTime('archived_at')->nullable();

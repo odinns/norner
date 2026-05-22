@@ -17,6 +17,7 @@ use App\Models\SearchDocument;
 use App\Search\SearchIndexer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Schema;
 
 uses(RefreshDatabase::class);
 
@@ -53,7 +54,7 @@ it('imports bounded codex cli history as sensitive local evidence', function ():
         ->and($thread->model)->toBe('gpt-5.3-codex')
         ->and($thread->sandbox_policy)->toBe('danger-full-access')
         ->and($thread->approval_mode)->toBe('never')
-        ->and($thread->tokens_used)->toBe(1234);
+        ->and($thread->has_user_event)->toBeTrue();
 
     expect($thread->metadata)->toBeArray()
         ->and($thread->metadata['sensitive'] ?? null)->toBeTrue();
@@ -160,6 +161,20 @@ it('imports codex history from the cli', function (): void {
     expect(CodexSessionManifest::query()->count())->toBe(1);
 });
 
+it('does not expose codex token analytics in storage or search', function (): void {
+    importCodexRoot(createCodexRoot());
+
+    artisanCommand($this, 'search:rebuild', ['--source' => 'codex'])->assertSuccessful();
+
+    expect(Schema::hasColumn('codex_threads', 'tokens_used'))->toBeFalse();
+    expect(SearchDocument::query()
+        ->where('source_type', 'codex')
+        ->get()
+        ->pluck('metadata')
+        ->contains(fn (array $metadata): bool => array_key_exists('tokens_used', $metadata))
+    )->toBeFalse();
+});
+
 function importCodexRoot(string $root): CodexImportResultData
 {
     $intake = recordCodexIntake($root);
@@ -238,7 +253,6 @@ function createCodexStateDatabase(string $path, string $threadId, string $title)
         title TEXT NOT NULL,
         sandbox_policy TEXT NOT NULL,
         approval_mode TEXT NOT NULL,
-        tokens_used INTEGER NOT NULL DEFAULT 0,
         has_user_event INTEGER NOT NULL DEFAULT 0,
         archived INTEGER NOT NULL DEFAULT 0,
         archived_at INTEGER,
@@ -261,13 +275,13 @@ function createCodexStateDatabase(string $path, string $threadId, string $title)
 
     $statement = $pdo->prepare('INSERT INTO threads (
         id, rollout_path, created_at, updated_at, source, model_provider, cwd, title,
-        sandbox_policy, approval_mode, tokens_used, has_user_event, archived, git_sha,
+        sandbox_policy, approval_mode, has_user_event, archived, git_sha,
         git_branch, git_origin_url, cli_version, first_user_message, agent_nickname,
         agent_role, memory_mode, model, reasoning_effort, agent_path, created_at_ms,
         updated_at_ms, thread_source, preview
     ) VALUES (
         :id, :rollout_path, 1779031200, 1779031500, "codex-cli", "openai", "/Users/odinn/Projects/odinns/norner", :title,
-        "danger-full-access", "never", 1234, 1, 0, "abc123",
+        "danger-full-access", "never", 1, 0, "abc123",
         "main", "git@example.com:norner.git", "0.42.0", "please import codex", "Ash",
         "worker", "enabled", "gpt-5.3-codex", "medium", "/tmp/agent", 1779031200000,
         1779031500000, "cli", "preview text"
